@@ -56,13 +56,13 @@ function swapSymbol(els: [string, string, string]): [string, string, string] {
 function calcLimit(operator: Operator, input: string) {
   let output = input;
   if (operator === '>') {
-    const { groups } = input.match(/(?<digit>\d+)(?<measurement>\w+)/) as RegExpMatchArray;
+    const groups = input.match(/(?<digit>\d+)(?<measurement>\w+)/)?.groups;
     if (!groups) {
       throw new Error(`Invalid media range: "${input}"`);
     }
     output = `${groups.digit}.01${groups.measurement}`;
   } else if (operator === '<') {
-    const { groups } = input.match(/(?<digit>\d+)(?<measurement>\w+)/) as RegExpMatchArray;
+    const groups = input.match(/(?<digit>\d+)(?<measurement>\w+)/)?.groups;
     if (!groups) {
       throw new Error(`Invalid media range: "${input}"`);
     }

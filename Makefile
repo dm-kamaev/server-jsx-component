@@ -5,7 +5,7 @@ lint:
 	npx eslint src test
 
 test:
-	npx jest --watchAll
+	npx jest
 
 test_coverage:
 	npx jest --coverage

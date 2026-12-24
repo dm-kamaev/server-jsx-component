@@ -1,4 +1,4 @@
-let COUNTER = 0;
+import * as crypto from 'node:crypto';
 
 export default class Script {
   private _howLoad: string = '';
@@ -7,7 +7,7 @@ export default class Script {
   private _onloadCb: null | string = null;
 
   static createOnloadName() {
-    return '__onload_' + Math.floor(Date.now() + COUNTER++);
+    return '__onload_' + crypto.randomUUID().replace(/-/g, '');
   }
 
   constructor(private _src: string) {}
