@@ -97,6 +97,26 @@ describe('[IgnisComp: class component]', function () {
     ]);
   });
 
+  it('null/undefined/false entries in js()/headJs() are skipped', function () {
+    const h = getJsxFactory();
+
+    class Widget extends IgnisComp<{}> {
+      render() {
+        return <div>w</div>;
+      }
+      headJs() {
+        return ['h1();', null, undefined];
+      }
+      js() {
+        return ['a();', null, undefined, false, 'b();'];
+      }
+    }
+
+    const object = render.toObject(<Widget />, true);
+    expect(object.headJs.join('')).toBe('h1();');
+    expect(object.js.join('')).toBe('a();b();');
+  });
+
 
   it('class component with escape', function () {
     const h = getJsxFactory();

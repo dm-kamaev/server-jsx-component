@@ -161,8 +161,8 @@ export function toHtmlPage(input: JSX.ElementPage, options: { escape: boolean })
   // console.dir(children, { depth: 10 });
 
   // let listHtml: Array<string | number> = [];
-  let listHeadJs: Array<Exclude<Js, JSX.Element>> = (vnode._headJs?.(vnode._sharedData).map(convertJsInlineToString(context)) || []);
-  let listJs: Array<Exclude<Js, JSX.Element>> = (vnode._js?.(vnode._sharedData).map(convertJsInlineToString(context)) || []);
+  let listHeadJs: Array<string | Script> = (vnode._headJs?.(vnode._sharedData).map(convertJsInlineToString(context)) || []);
+  let listJs: Array<string | Script> = (vnode._js?.(vnode._sharedData).map(convertJsInlineToString(context)) || []);
   let listStyle: Array<Css> = vnode._css ? vnode._css : [];
 
   // render components
@@ -228,16 +228,21 @@ export function toTurboHtml(vnode: JSX.Element, options: { targetElId?: string |
 
 
 function convertJsInlineToString(context: ContextRender) {
-  return function (input: string | Script | JSX.Element) {
-    if (typeof input === 'string' || input instanceof Script) {
-      return input;
-    } else {
-      const el = input._build?.(context) || input;
-      if (el.attributes?.escape) {
-        el.children = el.children ? el.children.map(item => escape(item)) : el.children;
-      }
-      return `${(el.children || []).join('')}`;
+  return function (input: Js) {
+    if (input === null || input === undefined || typeof input === 'boolean') {
+      return '';
     }
+    if (typeof input !== 'object') {
+      return String(input);
+    }
+    if (input instanceof Script) {
+      return input;
+    }
+    const el = input._build?.(context) || input;
+    if (el.attributes?.escape) {
+      el.children = el.children ? el.children.map(item => escape(item)) : el.children;
+    }
+    return `${(el.children || []).join('')}`;
   };
 }
 

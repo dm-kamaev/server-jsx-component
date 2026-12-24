@@ -7,10 +7,7 @@ export default function expandChildren(children: JSX.Children): JSX.Children {
     if (el === null || el === undefined || typeof el === 'boolean') {
       return;
     } else if (el instanceof tpl.SwitchCase || el instanceof tpl.IfElseIfElse) {
-      const result = el.get();
-      if (result !== null && result !== undefined && typeof result !== 'boolean') {
-        output.push(result);
-      }
+      output = output.concat(expandChildren([el.get()]));
     } else if (el instanceof Array) {
       output = output.concat(expandChildren(el));
     } else {

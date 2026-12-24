@@ -185,4 +185,15 @@ describe('[tpl]', function () {
     const result = render.toObject(<div>{cond && <p>x</p>}{null}{undefined}{true}<span>y</span></div>, true);
     expect(result.html).toBe('<div><span>y</span></div>');
   });
+
+  it('renders arrays returned by tpl.if/switch callbacks', () => {
+    const result = render.toObject(
+      <div>
+        {tpl.if(true, () => [<span>a</span>, 'b'])}
+        {tpl.switch(1).case(1, () => [<i>c</i>])}
+        {tpl.if(true, () => ['x', ['y', <b>z</b>]])}
+        {tpl.if(false, () => [<span>no</span>])}
+      </div>, true);
+    expect(result.html).toBe('<div><span>a</span>b<i>c</i>xy<b>z</b></div>');
+  });
 });
