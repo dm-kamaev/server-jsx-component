@@ -69,4 +69,15 @@ describe('[IgnisComp: functional component]', function () {
   });
 
 
+  it('component root returning boolean/null renders as empty (p.show && <p/> idiom)', function () {
+    const Badge = (props: { show?: boolean; title?: string }) => props.show && <p>{props.title}</p>;
+    const Nothing = () => null as any;
+
+    expect(render.toObject(<Badge show={false}/>, true).html).toBe('');
+    expect(render.toObject(<Badge show={undefined}/>, true).html).toBe('');
+    expect(render.toObject(<Badge show={true} title={'a<b'}/>, true).html).toBe('<p>a&lt;b</p>');
+    expect(render.toObject(<div><Badge show={false}/><span>y</span></div>, true).html).toBe('<div><span>y</span></div>');
+    expect(render.toObject(<Nothing/>, true).html).toBe('');
+  });
+
 });

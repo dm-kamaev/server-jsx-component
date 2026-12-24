@@ -29,7 +29,7 @@ export default function getJsxFactory(option?: { generator?: { generatorId?: IGe
             if (css) {
               el.setCss(css);
             }
-            const result = el.render(attributes || {}, children);
+            const result = asElement(el.render(attributes || {}, children));
             for (const [name, val ] of Object.entries(el.buildDataForRender?.() || [])) {
               (result as any)[name] = val;
             }
@@ -49,7 +49,7 @@ export default function getJsxFactory(option?: { generator?: { generatorId?: IGe
             if (css) {
               (elementName as JSX.Element)._css = css;
             }
-            const result = elementName(attributes || {}, children);
+            const result = asElement(elementName(attributes || {}, children));
 
             for (const [name, val] of Object.entries(IgnisComp.buildDataForRender(elementName as any))) {
               (result as any)[name] = val;
@@ -68,4 +68,11 @@ export default function getJsxFactory(option?: { generator?: { generatorId?: IGe
 
 function isClass(func: unknown): func is JSX.ClassComponent {
   return /^class\s/.test(Function.prototype.toString.call(func))
+}
+
+// a component may return a non-element (e.g. `p.show && <p/>` → false); same rules as for children
+function asElement(result: any): JSX.Element {
+  return result !== null && result !== undefined && typeof result === 'object'
+    ? result
+    : { elementName: 'fragment', attributes: {}, children: expandChildren([result]) };
 }
