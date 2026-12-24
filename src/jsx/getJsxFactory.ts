@@ -66,6 +66,6 @@ export default function getJsxFactory(option?: { generator?: { generatorId?: IGe
 }
 
 
-function isClass(func: Function): func is JSX.ClassComponent {
+function isClass(func: unknown): func is JSX.ClassComponent {
   return /^class\s/.test(Function.prototype.toString.call(func))
 }

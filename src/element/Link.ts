@@ -38,7 +38,7 @@ export default class Link {
   }
 
   toString() {
-    // eslint-disable-next-line max-len
+
     return `<link${this._if(this._charset, ` charset="${this._charset}"`)}${this._if(this._rel, ` rel="${this._rel}"`)}${this._if(this._media, ` media="${this._media}"`)}${this._if(this._sizes, ` sizes="${this._sizes}"`)}${this._if(this._type, ` type="${this._type}"`)} href="${this._href}"/>`;
   }
 };

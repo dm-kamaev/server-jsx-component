@@ -1,6 +1,9 @@
 ts_check:
 	npx tsc --noEmit
 
+lint:
+	npx eslint src test
+
 test:
 	npx jest --watchAll
 
@@ -16,10 +19,10 @@ clean:
 build: clean
 	npx tsc
 
-publish: clean test_badge ts_check build
+publish: clean test_badge lint ts_check build
 	npm publish --access public;
 	make clean;
 
-ci: ts_check test_coverage build
+ci: lint ts_check test_coverage build
 
 .PHONY: test

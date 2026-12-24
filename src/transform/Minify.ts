@@ -4,7 +4,7 @@ export default class Minify {
 
   style(css: string) {
     if (this._is_minify) {
-      return css.replace(/\/\*[^\/\*\*\/]+\*\//g, '') // коментарии вида /**/
+      return css.replace(/\/\*[\s\S]*?\*\//g, '') // коментарии вида /**/
         .replace(/\s+/g, ' ')
         .replace(/\s+{\s+/g, '{')
         .replace(/\s+}\s+/g, '}')

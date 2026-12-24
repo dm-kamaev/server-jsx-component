@@ -164,4 +164,25 @@ describe('[tpl]', function () {
     }</div>, false);
     expect(result.html).toBe(`${expected}`);
   });
+
+  it('forEach skips null/undefined elements and keeps falsy output', () => {
+    const calls: unknown[] = [];
+    const res = tpl.forEach([1, null, undefined, 0, ''], (el) => {
+      calls.push(el);
+      return el;
+    });
+    expect(calls).toEqual([1, 0, '']);
+    expect(res).toEqual([1, 0, '']);
+  });
+
+  it('each keeps falsy output', () => {
+    const res = tpl.each({ a: 0, b: '' }, (el) => el);
+    expect(res).toEqual([0, '']);
+  });
+
+  it('renders nothing for null, undefined and boolean children', () => {
+    const cond = false;
+    const result = render.toObject(<div>{cond && <p>x</p>}{null}{undefined}{true}<span>y</span></div>, true);
+    expect(result.html).toBe('<div><span>y</span></div>');
+  });
 });

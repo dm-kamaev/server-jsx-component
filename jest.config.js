@@ -1,4 +1,4 @@
-/** @type {import('ts-jest/dist/types').InitialOptionsTsJest} */
+/** @type {import('ts-jest').JestConfigWithTsJest} */
 module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
@@ -10,5 +10,6 @@ module.exports = {
   verbose: true,
   // automock: false,
   setupFilesAfterEnv: ['./test/jest-setup.ts'],
-  coverageReporters: ['json-summary', 'json-summary', 'text', 'lcov']
+  testPathIgnorePatterns: ['/node_modules/', '/dist/'],
+  coverageReporters: ['json-summary', 'text', 'lcov']
 };

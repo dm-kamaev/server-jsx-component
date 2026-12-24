@@ -17,9 +17,9 @@ function forEach<List extends readonly any[]>(array: List, handler: (el: ArrayEl
   const res: Array<Output> = [];
   for (let i = 0, l = array.length; i < l; i++) {
     const el = array[i];
-    if (el !== null || el !== undefined) {
+    if (el !== null && el !== undefined) {
       const output = handler(el, i);
-      if (output) {
+      if (output !== null && output !== undefined) {
         res.push(output);
       }
     }
@@ -44,7 +44,7 @@ function each<T extends {}>(obj: T, handler: (el: T[keyof T], key: keyof T, i: n
   for (let i = 0, l = keys.length; i < l; i++) {
     const key = keys[i];
     const output = handler(obj[key], key, i);
-    if (output) {
+    if (output !== null && output !== undefined) {
       res.push(output);
     }
   }
@@ -141,7 +141,7 @@ function func(cb: () => JSX.Element | string | number | undefined) {
 
 type Cb<Value> = JSX.Element | string | number | undefined | {} | ((value: Exclude<Value, false>) => JSX.Element | string | number | undefined | {}) ;
 type CbElse = JSX.Element | string | number | undefined | {} | (() => JSX.Element | string | number | undefined | {}) ;
-type Condition = Boolean | (() => any) | (() => Boolean);
+type Condition = boolean | (() => any) | (() => boolean);
 type ListElseIf<TCondition extends Condition> = Array<{ condition: TCondition; cb: Cb<TCondition> }>;
 /**
  * if

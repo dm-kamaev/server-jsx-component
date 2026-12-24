@@ -1,0 +1,7 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Server JSX Component",
+  "description": "Minimalistic server-side framework for building reusable, encapsulated JSX view components that render to plain HTML. Supports CSS-in-JS with generated class names, inline JavaScript in components, HTML pages, and escaping; uses the standard TypeScript JSX compiler (or Babel for plain JavaScript projects). Runs on Node.js.",
+  "folders": [],
+  "excludeFiles": ["todo.md"]
+}

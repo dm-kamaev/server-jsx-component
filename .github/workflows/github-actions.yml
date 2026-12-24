@@ -1,14 +1,15 @@
-
 name: Build
-on: [push]
+on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
-  Explore-GitHub-Actions:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v2
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '14'
-      - run: npm i -D
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
       - run: make ci
-      - run: echo "🍏 This job's status is ${{ job.status }}."

@@ -81,7 +81,7 @@ class StateTag {
     let str = '';
     if (!this._isOpenTag) {
       this._isOpenTag = true;
-      // eslint-disable-next-line no-unused-vars
+
       str += this.openTag;
     }
     return str;
@@ -91,7 +91,7 @@ class StateTag {
     let str = '';
     if (this._isOpenTag) {
       this._isOpenTag = false;
-      // eslint-disable-next-line no-unused-vars
+
       str += this.closeTag;
     }
     return str;

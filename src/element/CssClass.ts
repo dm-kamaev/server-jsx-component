@@ -545,8 +545,8 @@ export default class CssClass {
 
   getBody() {
     let css = '';
-    let subclasses: CssClass[] = [];
-    let media: Array<{ condition: string; el: CssClass }> = [];
+    const subclasses: CssClass[] = [];
+    const media: Array<{ condition: string; el: CssClass }> = [];
     const obj = this._obj;
     Object.keys(obj).forEach(k => {
       const value = obj[k];

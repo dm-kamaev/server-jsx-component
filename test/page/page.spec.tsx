@@ -162,9 +162,9 @@ describe('[IgnisHtmlPage]', () => {
               .default(() => `<p>is other</p>`)
             }
             {this.tpl
-              // @ts-expect-error
+              // @ts-expect-error condition of tpl.if is typed loosely in this example
               .if(value === 1, () => <p>is if</p>)
-              // @ts-expect-error
+              // @ts-expect-error condition of tpl.elseIf is typed loosely in this example
               .elseIf(value === 2, <p>is else if</p>)
               .else(() => `<p>is else</p>`)
             }

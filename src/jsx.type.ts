@@ -8,6 +8,8 @@ export interface ContextRender extends Record<string, { css: Array<Css>, sharedD
 
 export type ArrayElement<T> = T extends readonly (infer U)[] ? U : never;
 
+export type Css = string | Link | CssClass;
+export type Js = string | Script | JSX.Element;
 
 interface ElementData {
   _id?: string;
@@ -85,7 +87,4 @@ export declare namespace JSX {
     [key: string]: any;
   }
 }
-
-export type Css = string | Link | CssClass;
-export type Js = string | Script | JSX.Element;
 

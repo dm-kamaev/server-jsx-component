@@ -53,6 +53,9 @@ function traverseToObject(
 
   const vnode1: JSX.Element = inputVnode;
 
+  if (vnode1 === null || vnode1 === undefined || typeof vnode1 === 'boolean') {
+    return { css, html: '', getHeadJs, getJs };
+  }
   if (typeof vnode1 !== 'object') {
     return { css, html: vnode1, getHeadJs, getJs };
   }
@@ -115,6 +118,9 @@ function traverseToObject(
 
   const children = escapeMode && !attributes?.noEscape ? ((_children || []).map(item => escape(item))) : _children;
   const htmlChildren: string = children ? children.map(vnode => {
+    if (vnode === null || vnode === undefined || typeof vnode === 'boolean') {
+      return '';
+    }
     if (typeof vnode !== 'object') {
       if (vnode === ' ') {
         vnode = vnode.trim();

@@ -88,7 +88,7 @@ export default class IgnisComp<Props, Children = any[], SharedData extends Recor
     }
   }
 
-  static cleanFuncComponent(fnComponent: { (...arg): JSX.Element, _css?: Array<Css>, _js?: (sharedData: Array<any>) => Array<Js>; _headJs?: (sharedData: Array<any>) => Array<Js>; _sharedData?: ShareData }) {
+  static cleanFuncComponent(fnComponent: { (...arg): JSX.Element, _css?: Array<Css>, _js?: (sharedData: Array<any>) => Array<Js>; _headJs?: (sharedData: Array<any>) => Array<Js>; _sharedData?: Record<string, any> }) {
     fnComponent._css = undefined;
     fnComponent._sharedData = undefined;
     fnComponent._js = undefined;
@@ -102,7 +102,7 @@ export default class IgnisComp<Props, Children = any[], SharedData extends Recor
     return fnComponent._id = crypto.randomUUID()+':'+(fnComponent.name || '');
   }
 
-  static buildDataForRender(fnComponent: { (...arg): JSX.Element, _id: string; _css?: () => Array<Css>, _js?: (sharedData: Array<any>) => Array<Js>; _headJs?: (sharedData: Array<any>) => Array<Js>; _sharedData?: ShareData }) {
+  static buildDataForRender(fnComponent: { (...arg): JSX.Element, _id: string; _css?: () => Array<Css>, _js?: (sharedData: Array<any>) => Array<Js>; _headJs?: (sharedData: Array<any>) => Array<Js>; _sharedData?: Record<string, any> }) {
     return {
       _id: fnComponent._id,
       _css: fnComponent._css,
@@ -255,14 +255,13 @@ export default class IgnisComp<Props, Children = any[], SharedData extends Recor
 function _getCallerFile(): string {
   let filename;
 
-  let _pst = Error.prepareStackTrace;
+  const _pst = Error.prepareStackTrace;
   Error.prepareStackTrace = function (_err, stack) { return stack; };
   try {
-    let err: { stack: { getFileName: () => string }[] } = new Error() as any;
+    const err: { stack: { getFileName: () => string }[] } = new Error() as any;
     let callerfile;
-    let currentfile;
 
-    currentfile = err.stack.shift()?.getFileName();
+    const currentfile = err.stack.shift()?.getFileName();
 
     while (err.stack.length) {
       callerfile = err.stack.shift();
@@ -271,7 +270,7 @@ function _getCallerFile(): string {
         break;
       }
     }
-    // eslint-disable-next-line no-empty
+
   } catch (err) { }
   Error.prepareStackTrace = _pst;
 

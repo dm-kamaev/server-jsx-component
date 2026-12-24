@@ -57,7 +57,7 @@ describe('[IgnisComp: class component]', function () {
         this.css('.list-book__name{font-size: 16px}');
 
         // You can store shared data for specific type components(in this case Book)  which were used on page
-        let _id = this.setSharedData('id', id);
+        const _id = this.setSharedData('id', id);
         const state = this.setSharedData({ id: _id });
 
         assert.ok(id === state.id);
