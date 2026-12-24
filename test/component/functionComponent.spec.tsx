@@ -80,4 +80,13 @@ describe('[IgnisComp: functional component]', function () {
     expect(render.toObject(<Nothing/>, true).html).toBe('');
   });
 
+  it('boolean/nullish attribute values are omitted; data-*/aria- keep "false"', function () {
+    const html = (el: JSX.Element) => render.toObject(el, true).html;
+
+    expect(html(<input type="checkbox" checked={false}/>)).toBe('<input type="checkbox"></input>');
+    expect(html(<input type="checkbox" checked={null} title={undefined}/>)).toBe('<input type="checkbox"></input>');
+    expect(html(<input type="checkbox" checked={true}/>)).toBe('<input type="checkbox" checked="true"></input>');
+    expect(html(<div data-x={false} aria-hidden={false} id={0}/>)).toBe('<div data-x="false" aria-hidden="false" id="0"></div>');
+  });
+
 });

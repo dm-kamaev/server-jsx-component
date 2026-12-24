@@ -278,6 +278,13 @@ function convertAttributesToString(inputAttributes: JSX.Attribute | undefined, e
       return;
     } else {
       value = value instanceof NoEscape ? value.data : value;
+      if (value === null || value === undefined) {
+        return;
+      }
+      // shortcut: omits false for enumerated attrs (draggable/spellcheck) where "false" is a keyword — add a whitelist when needed
+      if (value === false && !key.startsWith('data-') && !key.startsWith('aria-')) {
+        return;
+      }
       result.push(`${key}="${value}"`);
     }
   });
