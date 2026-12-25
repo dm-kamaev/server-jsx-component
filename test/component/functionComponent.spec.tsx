@@ -1,5 +1,5 @@
 
-import { getJsxFactory, IgnisComp, render, JSX, Script } from '../../src/index';
+import { getJsxFactory, IgnisComp, render, JSX, Script, noEscape } from '../../src/index';
 
 describe('[IgnisComp: functional component]', function () {
   const h = getJsxFactory();
@@ -87,6 +87,30 @@ describe('[IgnisComp: functional component]', function () {
     expect(html(<input type="checkbox" checked={null} title={undefined}/>)).toBe('<input type="checkbox"></input>');
     expect(html(<input type="checkbox" checked={true}/>)).toBe('<input type="checkbox" checked="true"></input>');
     expect(html(<div data-x={false} aria-hidden={false} id={0}/>)).toBe('<div data-x="false" aria-hidden="false" id="0"></div>');
+  });
+
+  it('noEscape() in children renders raw', function () {
+    expect(render.toObject(<p>{noEscape('<b>raw</b>')}</p>, true).html).toBe('<p><b>raw</b></p>');
+  });
+
+  it('function component exposes escape/noEscape/tpl on this', function () {
+    const Comp = (props: { id: number }) => {
+      IgnisComp.setDataForFuncComponent(Comp, {
+        headJs() {
+          return [this.escape('<body>')];
+        },
+        js() {
+          expect(this.noEscape).toBeInstanceOf(Function);
+          expect(this.tpl.class({ x: true })).toEqual({ class: 'x' });
+          return ['ok'];
+        },
+      });
+      return <div>{props.id}</div>;
+    };
+
+    const object = render.toObject(<Comp id={1}/>, true);
+    expect(object.headJs).toEqual(['&lt;body&gt;']);
+    expect(object.js).toEqual(['ok']);
   });
 
 });

@@ -127,6 +127,12 @@ function traverseToObject(
       }
       return vnode;
     }
+    if (vnode instanceof NoEscape) {
+      if (typeof vnode.data === 'string') {
+        return vnode.data;
+      }
+      vnode = vnode.data;
+    }
     // console.log({ vnode });
     const { css: _css, html, getHeadJs: _getHeadJs, getJs: _getJs } = traverseToObject(vnode, escapeMode, context);
     if (_css.length) {

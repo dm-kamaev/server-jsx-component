@@ -20,6 +20,9 @@ interface IInstance<TSharedData extends Record<string, any> = Record<string, any
   cssLink: (href: string) => CssLink;
   link: (href: string) => Link;
   script: (src: string) => Script;
+  escape: typeof escape;
+  noEscape: typeof noEscape;
+  tpl: typeof tpl;
   getSharedData: () => TSharedData[]
 }
 
@@ -61,6 +64,9 @@ export default class IgnisComp<Props, Children = any[], SharedData extends Recor
       cssLink: comp.cssLink.bind(comp),
       link: comp.link.bind(comp),
       script: comp.script.bind(comp),
+      escape: comp.escape.bind(comp),
+      noEscape: comp.noEscape.bind(comp),
+      tpl: comp.tpl,
       getSharedData: () => [],
     };
 
