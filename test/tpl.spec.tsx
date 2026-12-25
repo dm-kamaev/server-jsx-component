@@ -14,6 +14,19 @@ describe('[tpl]', function () {
     expect(result.html).toEqual('<p class="test" id="1"></p>');
   });
 
+  it('re-render of the same vnode does not leak attributes from the previous branch', function () {
+    let open = true;
+    const vnode = <p
+      {...tpl
+        .if(() => open, () => ({ class: 'open', 'data-x': '1' }))
+        .else(() => ({ class: 'closed' }))
+      }
+    ></p>;
+    expect(render.toObject(vnode, true).html).toBe('<p class="open" data-x="1"></p>');
+    open = false;
+    expect(render.toObject(vnode, true).html).toBe('<p class="closed"></p>');
+  });
+
   it('two if in attribute (without attributes)', async function () {
     const result = render.toObject(<p {...tpl.if(false, () => ({ class: 'test' })).getAsAttr()} {...tpl.if(false, (id) => ({ id })).getAsAttr()}></p>, true);
     expect(result.html).toEqual('<p></p>');

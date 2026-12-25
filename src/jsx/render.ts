@@ -255,6 +255,10 @@ function convertAttributesToString(inputAttributes: JSX.Attribute | undefined, e
 
   const ignoreFields: Set<string> = new Set();
 
+  // merge on a copy: the vnode's attributes must stay untouched, it may be re-rendered
+  if (inputAttributes[ID_IF_ELSEIF_ELSE as unknown as string] || inputAttributes[ID_SWITCH_CASE as unknown as string]) {
+    inputAttributes = { ...inputAttributes };
+  }
     if (inputAttributes[ID_IF_ELSEIF_ELSE as unknown as string]) {
     ignoreFields.add('_condition').add('_ifCb').add('_listElseIf').add('_elseCb').add(ID_IF_ELSEIF_ELSE as unknown as string);
     Object.assign(inputAttributes, inputAttributes[ID_IF_ELSEIF_ELSE as unknown as string].get());
