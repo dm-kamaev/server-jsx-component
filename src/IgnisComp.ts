@@ -23,6 +23,8 @@ interface IInstance<TSharedData extends Record<string, any> = Record<string, any
   getSharedData: () => TSharedData[]
 }
 
+const _idByCtor = new WeakMap<object, string>();
+
 export default class IgnisComp<Props, Children = any[], SharedData extends Record<string, any> = Record<string, any>> implements JSX.IComponent<Props, Children> {
   readonly id: string;
   readonly tpl: typeof tpl = tpl;
@@ -113,8 +115,13 @@ export default class IgnisComp<Props, Children = any[], SharedData extends Recor
   }
 
   constructor(public readonly props: Props, public children: Children, inputSettings?: { generatorClassName?: IGenCssIdentifier; generatorId?: IGenCssIdentifier }) {
-    const stack = _getCallerFile();
-    this.id = stack + ':' + this.constructor.name;
+    const ctor = new.target ?? this.constructor;
+    let id = _idByCtor.get(ctor);
+    if (!id) {
+      id = crypto.randomUUID() + ':' + (ctor.name || '');
+      _idByCtor.set(ctor, id);
+    }
+    this.id = id;
 
     const settings = {
       generatorClassName: inputSettings?.generatorClassName || generator.forClass(),
@@ -252,27 +259,3 @@ export default class IgnisComp<Props, Children = any[], SharedData extends Recor
 }
 
 
-function _getCallerFile(): string {
-  let filename;
-
-  const _pst = Error.prepareStackTrace;
-  Error.prepareStackTrace = function (_err, stack) { return stack; };
-  try {
-    const err: { stack: { getFileName: () => string }[] } = new Error() as any;
-    let callerfile;
-
-    const currentfile = err.stack.shift()?.getFileName();
-
-    while (err.stack.length) {
-      callerfile = err.stack.shift();
-      if (currentfile !== callerfile.getFileName()) {
-        filename = callerfile.getFileName() + ':' + callerfile.getLineNumber();
-        break;
-      }
-    }
-
-  } catch (err) { }
-  Error.prepareStackTrace = _pst;
-
-  return filename;
-}

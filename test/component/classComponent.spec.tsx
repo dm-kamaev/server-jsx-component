@@ -138,6 +138,25 @@ describe('[IgnisComp: class component]', function () {
   });
 
 
+  it('id is cached per class: same class shares id, different classes do not collide', () => {
+    const h = getJsxFactory();
+    class A extends IgnisComp<{}> {
+      render() {
+        return <div />;
+      }
+    }
+    class B extends IgnisComp<{}> {
+      render() {
+        return <div />;
+      }
+    }
+    class C extends A {}
+    expect(new A({}, []).id).toBe(new A({}, []).id);
+    expect(new A({}, []).id).not.toBe(new B({}, []).id);
+    expect(new C({}, []).id).not.toBe(new A({}, []).id);
+  });
+
+
   it('class component with escape', function () {
     const h = getJsxFactory();
 
