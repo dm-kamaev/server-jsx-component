@@ -118,6 +118,26 @@ describe('[IgnisComp: class component]', function () {
   });
 
 
+  it('re-render does not double-escape a shared inline js element', function () {
+    const h = getJsxFactory();
+
+    const sharedJs = <fragment escape>{'<b>hi</b>'}</fragment>;
+
+    class Widget extends IgnisComp<{}> {
+      render() {
+        return <div>w</div>;
+      }
+      headJs() {
+        return [sharedJs];
+      }
+    }
+
+    const vnode = <Widget />;
+    expect(render.toObject(vnode, true).headJs.join('')).toBe('&lt;b&gt;hi&lt;/b&gt;');
+    expect(render.toObject(vnode, true).headJs.join('')).toBe('&lt;b&gt;hi&lt;/b&gt;');
+  });
+
+
   it('class component with escape', function () {
     const h = getJsxFactory();
 

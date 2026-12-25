@@ -239,10 +239,10 @@ function convertJsInlineToString(context: ContextRender) {
       return input;
     }
     const el = input._build?.(context) || input;
-    if (el.attributes?.escape) {
-      el.children = el.children ? el.children.map(item => escape(item)) : el.children;
-    }
-    return `${(el.children || []).join('')}`;
+    const children = el.attributes?.escape && el.children
+      ? el.children.map(item => escape(item))
+      : el.children;
+    return `${(children || []).join('')}`;
   };
 }
 
