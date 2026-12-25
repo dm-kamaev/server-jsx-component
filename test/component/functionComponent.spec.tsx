@@ -113,4 +113,18 @@ describe('[IgnisComp: functional component]', function () {
     expect(object.js).toEqual(['ok']);
   });
 
+  it('a thrown render cleans function-component state', function () {
+    const Comp = (props: { fail?: boolean }) => {
+      IgnisComp.setDataForFuncComponent(Comp, {
+        css() { this.css({ color: 'red' }); },
+      });
+      if (props.fail) throw new Error('boom');
+      return <div>ok</div>;
+    };
+
+    expect(() => render.toObject(<Comp fail/>, true)).toThrow('boom');
+    expect((Comp as any)._css).toBeUndefined();
+    expect(render.toObject(<Comp/>, true).html).toBe('<div>ok</div>');
+  });
+
 });

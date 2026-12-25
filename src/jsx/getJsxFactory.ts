@@ -49,13 +49,15 @@ export default function getJsxFactory(option?: { generator?: { generatorId?: IGe
             if (css) {
               (elementName as JSX.Element)._css = css;
             }
-            const result = asElement(elementName(attributes || {}, children));
-
-            for (const [name, val] of Object.entries(IgnisComp.buildDataForRender(elementName as any))) {
-              (result as any)[name] = val;
+            try {
+              const result = asElement(elementName(attributes || {}, children));
+              for (const [name, val] of Object.entries(IgnisComp.buildDataForRender(elementName as any))) {
+                (result as any)[name] = val;
+              }
+              return result;
+            } finally {
+              IgnisComp.cleanFuncComponent(elementName);
             }
-            IgnisComp.cleanFuncComponent(elementName);
-            return result;
           }
         };
        return result;
