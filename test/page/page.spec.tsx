@@ -401,4 +401,20 @@ describe('[IgnisHtmlPage]', () => {
     expect(html).toContain('<link rel="stylesheet" type="text/css" href="https://example.com/a.css?x=1&y=2"/>');
     expect(html).toContain('<script src="https://example.com/a.js?x=1&y=2"></script>');
   });
+
+  it('page headJs/js get shared data as an array', () => {
+    class SharedPage extends IgnisHtmlPage<{}, any[]> {
+      headJs() {
+        const ids = this.getListSharedData().map((el: any) => el.id).join(',');
+        return [`var ids = "${ids}";`];
+      }
+      render() {
+        this.setSharedData('id', 42);
+        return <Fragment>{this.children}</Fragment>;
+      }
+    }
+
+    const html = render.toHtmlPage(<SharedPage />, { escape: true });
+    expect(html).toContain('<script>var ids = "42";</script>');
+  });
 })

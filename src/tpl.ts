@@ -269,7 +269,7 @@ class IfElseIfElse<IfCondition> {
 }
 
 
-function _class<TInput extends Record<string | number, boolean>>(obj: TInput) {
+function _class<TInput extends Record<string | number, boolean>>(obj: TInput): { class?: string } {
   const classes: string[] = [];
 
   const keys = Object.keys(obj);
@@ -280,13 +280,7 @@ function _class<TInput extends Record<string | number, boolean>>(obj: TInput) {
     }
   }
 
-  let result: { class?: string } = {};
-  if (classes.length === 1) {
-    result = { class: classes[0] };
-  } else {
-    result = { class: classes.join(' ') };
-  }
-  return result;
+  return classes.length ? { class: classes.join(' ') } : {};
 }
 
 export default {

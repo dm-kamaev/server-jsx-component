@@ -56,7 +56,7 @@ export declare namespace JSX {
 
   export type ElementName = string | ClassComponent | FunctionComponent;
 
-  export type Attribute = Record<string, any> | null;
+  export type Attribute = Record<string | symbol, any> | null;
 
   export type Children = Array<any>;
 

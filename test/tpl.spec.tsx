@@ -199,6 +199,11 @@ describe('[tpl]', function () {
     expect(result.html).toBe('<div><span>y</span></div>');
   });
 
+  it('tpl.class omits class when no flag is true', () => {
+    expect(render.toObject(<div {...tpl.class({ danger: false, success: false })}></div>, true).html).toBe('<div></div>');
+    expect(render.toObject(<div {...tpl.class({ danger: true, success: false })}></div>, true).html).toBe('<div class="danger"></div>');
+  });
+
   it('renders arrays returned by tpl.if/switch callbacks', () => {
     const result = render.toObject(
       <div>

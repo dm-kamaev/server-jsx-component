@@ -161,8 +161,8 @@ export function toHtmlPage(input: JSX.ElementPage, options: { escape: boolean })
   // console.dir(children, { depth: 10 });
 
   // let listHtml: Array<string | number> = [];
-  let listHeadJs: Array<string | Script> = (vnode._headJs?.(vnode._sharedData).map(convertJsInlineToString(context)) || []);
-  let listJs: Array<string | Script> = (vnode._js?.(vnode._sharedData).map(convertJsInlineToString(context)) || []);
+  let listHeadJs: Array<string | Script> = (vnode._headJs?.([vnode._sharedData]).map(convertJsInlineToString(context)) || []);
+  let listJs: Array<string | Script> = (vnode._js?.([vnode._sharedData]).map(convertJsInlineToString(context)) || []);
   let listStyle: Array<Css> = vnode._css ? vnode._css : [];
 
   // render components
@@ -256,16 +256,16 @@ function convertAttributesToString(inputAttributes: JSX.Attribute | undefined, e
   const ignoreFields: Set<string> = new Set();
 
   // merge on a copy: the vnode's attributes must stay untouched, it may be re-rendered
-  if (inputAttributes[ID_IF_ELSEIF_ELSE as unknown as string] || inputAttributes[ID_SWITCH_CASE as unknown as string]) {
+  if (inputAttributes[ID_IF_ELSEIF_ELSE] || inputAttributes[ID_SWITCH_CASE]) {
     inputAttributes = { ...inputAttributes };
   }
-    if (inputAttributes[ID_IF_ELSEIF_ELSE as unknown as string]) {
-    ignoreFields.add('_condition').add('_ifCb').add('_listElseIf').add('_elseCb').add(ID_IF_ELSEIF_ELSE as unknown as string);
-    Object.assign(inputAttributes, inputAttributes[ID_IF_ELSEIF_ELSE as unknown as string].get());
+  if (inputAttributes[ID_IF_ELSEIF_ELSE]) {
+    ignoreFields.add('_condition').add('_ifCb').add('_listElseIf').add('_elseCb');
+    Object.assign(inputAttributes, inputAttributes[ID_IF_ELSEIF_ELSE].get());
   }
-  if (inputAttributes[ID_SWITCH_CASE as unknown as string]) {
-    ignoreFields.add('_val').add('_list').add('_defaultTask').add(ID_SWITCH_CASE as unknown as string);
-    Object.assign(inputAttributes, inputAttributes[ID_SWITCH_CASE as unknown as string].get());
+  if (inputAttributes[ID_SWITCH_CASE]) {
+    ignoreFields.add('_val').add('_list').add('_defaultTask');
+    Object.assign(inputAttributes, inputAttributes[ID_SWITCH_CASE].get());
   }
 
   const attributes: JSX.Attribute = {};
