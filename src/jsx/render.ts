@@ -182,17 +182,17 @@ export function toHtmlPage(input: JSX.ElementPage, options: { escape: boolean })
   //   listHeadJs.push(el.headJs);
   // });
 
-  const headJs = format.js(listHeadJs);
-  const js = format.js(listJs);
-  const style = format.style(listStyle);
+  const headJs = format.js(listHeadJs, options.escape);
+  const js = format.js(listJs, options.escape);
+  const style = format.style(listStyle, options.escape);
   const minify = new Minify(vnode._minify ?? false);
   return (
     '<!DOCTYPE html>' +
     `${vnode._htmlTag}` +
     '<head>' +
-      `${minify.html(format.title(attributes?.title || vnode._title))}` +
-      `${minify.html(format.description(attributes?.description || vnode._description))}` +
-      `${minify.html(format.keywords(attributes?.keywords || vnode._keywords))}` +
+      `${minify.html(format.title(attributes?.title || vnode._title, options.escape))}` +
+      `${minify.html(format.description(attributes?.description || vnode._description, options.escape))}` +
+      `${minify.html(format.keywords(attributes?.keywords || vnode._keywords, options.escape))}` +
 
     `${(vnode._head || []).join('')}` +
 
@@ -219,8 +219,8 @@ export function toTurboHtml(vnode: JSX.Element, options: { targetElId?: string |
     }
   }
 
-  const js = format.js(listHeadJs.concat(listJs));
-  const css = format.style(listStyle);
+  const js = format.js(listHeadJs.concat(listJs), options.escape);
+  const css = format.style(listStyle, options.escape);
   const minify = new Minify(options.minify ?? false);
 
   return { id: id+'', html: minify.html(html), css: minify.style(css), js };

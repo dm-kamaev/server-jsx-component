@@ -55,6 +55,20 @@ export function escapeAttributes(attributes: JSX.Attribute): JSX.Attribute {
   return attr;
 }
 
+// title/meta values: `"` becomes `'` on purpose — the displayed description reads "He said 'hi'" instead of showing HTML quote entities (also keeps `content="..."` unbroken)
+const replacementMeta: { [name: string]: string } = {
+  '&': '&amp;',
+  '"': '\'',
+  '<': '&lt;',
+  '>': '&gt;',
+};
+
+const regExpForEscapeMeta = new RegExp(`(${Object.keys(replacementMeta).join('|')})`, 'g');
+
+export function escapeMeta(value: string): string {
+  return value.replace(regExpForEscapeMeta, $1 => replacementMeta[$1]);
+}
+
 
 export function noEscape(input: string | JSX.Element) {
   return new NoEscape(input);

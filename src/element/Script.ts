@@ -1,4 +1,5 @@
 import * as crypto from 'node:crypto';
+import { escape } from '../jsx/escape';
 
 export default class Script {
   private _howLoad: string = '';
@@ -39,12 +40,13 @@ export default class Script {
     return val ? template : '';
   }
 
-  toString() {
+  toString(escapeMode = true) {
+    const esc = (val: string) => escapeMode ? escape(val) : val;
     let res = '';
     if (this._onloadFuncName) {
       res += `<script>${this._onloadCb}</script>`;
     }
-    res += `<script${this._if(this._src, ` src="${this._src}"`)}${this._howLoad}${this._if(this._onloadFuncName, ` onload="${this._onloadFuncName}();"`)}>${this._code}</script>`;
+    res += `<script${this._if(this._src, ` src="${esc(this._src)}"`)}${this._howLoad}${this._if(this._onloadFuncName, ` onload="${this._onloadFuncName}();"`)}>${this._code}</script>`;
 
     return res;
   }

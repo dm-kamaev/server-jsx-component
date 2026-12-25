@@ -170,4 +170,24 @@ describe('[toTurboHtml] – render for frawework @ignis-web/turbo-html { id, htm
     expect(() => render.toTurboHtml(<ListBook books={books} />, { escape: true })).toThrow(Error);
   });
 
+  it('escape option reaches Link and Script attributes', function () {
+    class RawData extends IgnisComp<{}> {
+      headJs() {
+        return [this.script('https://example.com/a.js?x=1&y=2')];
+      }
+      render() {
+        this.css(this.cssLink('https://example.com/a.css?x=1&y=2'));
+        return <p>hi</p>;
+      }
+    }
+
+    const raw = render.toTurboHtml(<RawData/>, { targetElId: 'test', escape: false });
+    expect(raw.css).toEqual('<link rel="stylesheet" type="text/css" href="https://example.com/a.css?x=1&y=2"/>');
+    expect(raw.js).toEqual('<script src="https://example.com/a.js?x=1&y=2"></script>');
+
+    const escaped = render.toTurboHtml(<RawData/>, { targetElId: 'test', escape: true });
+    expect(escaped.css).toEqual('<link rel="stylesheet" type="text/css" href="https://example.com/a.css?x=1&amp;y=2"/>');
+    expect(escaped.js).toEqual('<script src="https://example.com/a.js?x=1&amp;y=2"></script>');
+  });
+
 });

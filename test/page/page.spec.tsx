@@ -373,4 +373,32 @@ describe('[IgnisHtmlPage]', () => {
     const html = render.toHtmlPage(page, { escape: true });
     expect(html).toEqual(`<!DOCTYPE html><html lang="EN"><head><title>Title from method</title><meta name="description" content="Description from method"><meta name="keywords" content="Keywords from method"><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" type="text/css" href="http://bulma-calendar/dist/css/bulma-calendar.min.css"/><style>.global-title{color:#333;font-size:24px;}</style><script>alert("Alert on page in header");console.log(&#39;I am code in header &lt;script&gt;&lt;/script&gt;);</script></head><body>123<div class="danger">Example<p><div>Call function</div></p><div id="23" data-i-inder="0"><p class="title big">Id: 23</p><p>Name: John</p><p>Last Name: Parker</p><p>is 2 or 3</p><p>is default</p><p>User has last Name</p></div><div id="24" data-i-inder="1"><p class="title big">Id: 23</p><p>Name: Maddison</p><p>is 2 or 3</p><p>is default</p><p>User hasn&#39;t last name</p></div></div><script>alert('Alert on page in footer');console.log(&#39;I am code in footer &lt;script&gt;&lt;/script&gt;&#39;);</script><script>document.querySelector("#page").innerHTML = "none";</script><script>requestAnimationFrame(function () { console.log("requestAnimationFrame"); });</script></body></html>`);
   });
+
+  it('escape option reaches Link and Script in head', () => {
+    class RawPage extends IgnisHtmlPage<{}, any[]> {
+      title() {
+        return 'a & b < c';
+      }
+      description() {
+        return 'd & e < f';
+      }
+      keywords() {
+        return 'g & h < i';
+      }
+      headJs() {
+        return [this.script('https://example.com/a.js?x=1&y=2')];
+      }
+      render() {
+        this.css(this.cssLink('https://example.com/a.css?x=1&y=2'));
+        return <p>hi</p>;
+      }
+    }
+
+    const html = render.toHtmlPage(<RawPage/>, { escape: false });
+    expect(html).toContain('<title>a & b < c</title>');
+    expect(html).toContain('<meta name="description" content="d & e < f">');
+    expect(html).toContain('<meta name="keywords" content="g & h < i">');
+    expect(html).toContain('<link rel="stylesheet" type="text/css" href="https://example.com/a.css?x=1&y=2"/>');
+    expect(html).toContain('<script src="https://example.com/a.js?x=1&y=2"></script>');
+  });
 })

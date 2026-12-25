@@ -1,5 +1,9 @@
 
 
+
+
+import { escape } from '../jsx/escape';
+
 export default class Link {
   private _charset: string;
   private _media: string;
@@ -37,9 +41,10 @@ export default class Link {
     return val ? template : '';
   }
 
-  toString() {
+  toString(escapeMode = true) {
+    const esc = (val: string) => escapeMode ? escape(val) : val;
 
-    return `<link${this._if(this._charset, ` charset="${this._charset}"`)}${this._if(this._rel, ` rel="${this._rel}"`)}${this._if(this._media, ` media="${this._media}"`)}${this._if(this._sizes, ` sizes="${this._sizes}"`)}${this._if(this._type, ` type="${this._type}"`)} href="${this._href}"/>`;
+    return `<link${this._if(this._charset, ` charset="${esc(this._charset)}"`)}${this._if(this._rel, ` rel="${esc(this._rel)}"`)}${this._if(this._media, ` media="${esc(this._media)}"`)}${this._if(this._sizes, ` sizes="${esc(this._sizes)}"`)}${this._if(this._type, ` type="${esc(this._type)}"`)} href="${esc(this._href)}"/>`;
   }
 };
 
