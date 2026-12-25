@@ -31,12 +31,12 @@ function forEach<List extends readonly any[]>(array: List, handler: (el: ArrayEl
 /**
  * each – for objects
  * @example
- * tpl.each({ 1: 'Hello', 'string': 2 }, function(key, value) {
- *   console.log(key, value);
+ * tpl.each({ 1: 'Hello', 'string': 2 }, function(value, key) {
+ *   console.log(value, key);
  * });
  * @param  {Object}   obj
- * @param  {Function} cb(key, value)
- * @return {String}
+ * @param  {Function} cb(value, key, i)
+ * @return {Array}
  */
 function each<T extends {}>(obj: T, handler: (el: T[keyof T], key: keyof T, i: number) => JSX.Element | string | number | undefined | null): Array<Output> {
   const res: Array<Output> = [];
