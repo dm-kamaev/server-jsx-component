@@ -1,6 +1,6 @@
 {
   "name": "@ignis-web/server-jsx-component",
-  "version": "0.0.15",
+  "version": "1.0.0",
   "description": "Minimalistic server-side framework for building reusable, encapsulated JSX view components with CSS-in-JS and inline JavaScript, rendering to plain HTML",
   "main": "dist/src/index.js",
   "typings": "dist/src/index.d.ts",

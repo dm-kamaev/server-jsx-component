@@ -1,6 +1,6 @@
 # Server JSX components
 
-[![Actions Status](https://github.com/dm-kamaev/server-jsx-component/workflows/Build/badge.svg)](https://github.com/dm-kamaev/server-jsx-component/actions) ![Coverage](https://github.com/dm-kamaev/server-jsx-component/blob/master/coverage/badge-statements.svg)
+[![Actions Status](https://github.com/dm-kamaev/server-jsx-component/workflows/Build/badge.svg)](https://github.com/dm-kamaev/server-jsx-component/actions) ![Coverage](https://github.com/dm-kamaev/server-jsx-component/blob/master/coverage/badge-statements.svg) [![npm version](https://img.shields.io/npm/v/@ignis-web/server-jsx-component.svg)](https://www.npmjs.com/package/@ignis-web/server-jsx-component) [![npm downloads](https://img.shields.io/npm/dw/@ignis-web/server-jsx-component.svg)](https://www.npmjs.com/package/@ignis-web/server-jsx-component) [![Context7](https://img.shields.io/badge/Context7-docs-2F6FB2)](https://context7.com/dm-kamaev/server-jsx-component)
 
 A minimalistic framework for creating reusable and encapsulated html components  on server side with the help of JSX.
 It uses standard abilities🚀  of typescript compiler to work with JSX. For projects written on JavaScript (without TypeScript) may use to convert JSX Babel.
@@ -17,7 +17,9 @@ Navigation:
   - [Css](#css)
   - [JavaScript](#javascript)
   - [Css and JavaScript in Function component](#css-and-javascript-in-function-component)
+  - [Shared data](#shared-data)
   - [Script and Link](#script-and-link)
+  - [Escape XSS](#escape-xss)
   - [Html Page](#html-page)
   - [Tpl](#tpl)
   - [Tsconfig](#tsconfig)
@@ -441,6 +443,55 @@ console.log(obj.headJs);
 console.log(obj.js);
 ```
 
+### Shared data
+Shared data is data of all instances of a component type, which were used on the html page. It is collected during rendering and is available in `headJs()`/`js()` for building one javascript block for all instances at once (for example ids of all rendered components).
+
+In class component shared data is stored in `render()` via `this.setSharedData()` and read in `headJs()`/`js()` via `this.getListSharedData()`:
+```tsx
+class Book extends IgnisComp<
+  { id: number },
+  never,
+  // Third parameter is type of shared data
+  { id: number }
+> {
+  headJs() {
+    // data of all components Book on page — Array<{ id: number }>
+    const data = this.getListSharedData();
+    return [`[${data.map(el => el.id).join(',')}].forEach(id => new Book(id));`];
+  }
+
+  render() {
+    const { id } = this.props;
+    // set specific part of shared data by key (returns value)
+    this.setSharedData('id', id);
+    // OR set whole object (returns it)
+    const data = this.setSharedData({ id });
+    return <div id={data.id}></div>;
+  }
+}
+```
+
+In function component shared data is passed via option `sharedData` of `IgnisComp.setDataForFuncComponent` and read via `this.getSharedData()`:
+```tsx
+const TimePicker = (props: { id: number }) => {
+  IgnisComp.setDataForFuncComponent<{ id: number }>(TimePicker, {
+    // data of current instance
+    sharedData: { id: props.id },
+    headJs() {
+      // data of all components TimePicker on page — Array<{ id: number }>
+      return [`initTimePickers(${JSON.stringify(this.getSharedData())});`];
+    },
+  });
+  return <input id={String(props.id)} />;
+};
+```
+
+* `this.setSharedData(key, value): value | this.setSharedData(sharedData): sharedData` - store shared data of the instance (class component, call it in `render()`). You can set specific part of shared data by key or set whole object.
+* `this.getListSharedData(): Array<SharedData>` - get shared data as array, because instances of component may be many on page (class component and `IgnisHtmlPage`, call it in `headJs()`/`js()`).
+* `this.getSharedData(): Array<SharedData>` - the same as `getListSharedData()`, but for function component (call it in `headJs()`/`js()` of `IgnisComp.setDataForFuncComponent`).
+* `sharedData` - option of `IgnisComp.setDataForFuncComponent` for storing shared data of function component.
+
+
 ### Script and Link
 There are useful  set of methods in component
 ```js
@@ -460,6 +511,58 @@ Method `this.script` is used for convenient creation of tag `<script>`.
 * `defer()` - to add attribute `defer`
 * `onload(string)` - to add attribute `onload` with passed js code
 * `code(string)` - to add js code inside `<script></script>`
+
+
+### Escape XSS
+Escape is disabled by default. Turn it on by option `{ escape: true }` of `render.toObject`, `render.toHtmlPage` and `render.toTurboHtml`. In escape mode every string child and every value of attribute are escaped:
+```tsx
+const obj = render.toObject(
+  <p title="<script>">{'<b>hello</b>'}</p>,
+  { escape: true }
+);
+// <p title="&lt;script&gt;">&lt;b&gt;hello&lt;/b&gt;</p>
+console.log(obj.html);
+```
+Escaped symbols: `&` becomes `&amp;`, `<` becomes `&lt;`, `>` becomes `&gt;`, `"` becomes `&quot;`, `'` becomes `&#39;`.
+
+For trusted html escape may be disabled for specific value or for whole node:
+```tsx
+import { getJsxFactory, render, IgnisComp, noEscape, JSX } from '@ignis-web/server-jsx-component';
+
+const h = getJsxFactory();
+
+class Page extends IgnisComp<{}> {
+  headJs() {
+    return [
+      // escape value by hand (js strings are not escaped automatically)
+      `console.log('${this.escape('<body>')}');`,
+    ];
+  }
+
+  render() {
+    return (
+      <div>
+        {/* disable escape for value */}
+        {this.noEscape('<b>trusted html</b>')}
+        <p
+          data-el-data={noEscape(JSON.stringify({ name: '<script></script>' }))}
+        ></p>
+        {/* disable escape for children of node */}
+        <script noEscape>
+          console.log('console.log');
+        </script>
+      </div>
+    );
+  }
+}
+```
+* `this.escape(value)` - escape value by hand (for example inside string of js code).
+* `this.noEscape(value) | noEscape(value)` - wrap trusted string or JSX element, it will be rendered as is.
+* `noEscape` - attribute of JSX node, disables escape for children of this node. The attribute itself is not rendered.
+
+Escaping rules:
+* Strings inside js code blocks (see [JavaScript](#javascript)) are not escaped by default, attribute `escape` of wrapping element turns it on.
+* `title()`, `description()` and `keywords()` of `IgnisHtmlPage` are escaped too, but for these meta tags symbol `"` is replaced by `'` to keep `content="..."` unbroken.
 
 
 ### Html Page
