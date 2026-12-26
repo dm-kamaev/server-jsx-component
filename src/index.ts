@@ -8,7 +8,7 @@ export const render = { toObject, toHtmlPage, toTurboHtml };
 export { default as IgnisComp } from './IgnisComp';
 export { default as IgnisHtmlPage } from './IgnisHtmlPage';
 
-export { escape, noEscape } from './jsx/escape';
+export { escape, escapeJsString, noEscape } from './jsx/escape';
 export { default as tpl } from './tpl';
 export { default as Script } from './element/Script';
 export { default as CssClass } from './element/CssClass';
