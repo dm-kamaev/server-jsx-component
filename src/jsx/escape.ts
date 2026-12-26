@@ -1,12 +1,17 @@
 import { JSX, ArrayElement } from '../jsx.type';
 import { ServerJSXComponentError } from '../errors';
 
-const replacementText: { [name: string]: string } = {
+// shared by escape() and escapeMeta() — defined once so the two tables can't drift
+const sharedEscapes: { [name: string]: string } = {
   '&': '&amp;',
-  '"': '&quot;',
-  '\'': '&#39;',
   '<': '&lt;',
   '>': '&gt;',
+};
+
+const replacementText: { [name: string]: string } = {
+  ...sharedEscapes,
+  '"': '&quot;',
+  '\'': '&#39;',
 };
 // type ArrayElement<T extends readonly unknown[]> = T extends Array<infer Element> ? Element : never;
 
@@ -58,10 +63,8 @@ export function escapeAttributes(attributes: JSX.Attribute): JSX.Attribute {
 
 // title/meta values: `"` becomes `'` on purpose — the displayed description reads "He said 'hi'" instead of showing HTML quote entities (also keeps `content="..."` unbroken)
 const replacementMeta: { [name: string]: string } = {
-  '&': '&amp;',
+  ...sharedEscapes,
   '"': '\'',
-  '<': '&lt;',
-  '>': '&gt;',
 };
 
 const regExpForEscapeMeta = new RegExp(`(${Object.keys(replacementMeta).join('|')})`, 'g');
