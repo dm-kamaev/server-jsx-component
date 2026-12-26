@@ -11,6 +11,9 @@ import { ID_IF_ELSEIF_ELSE, ID_SWITCH_CASE } from '../tpl';
 
 const fragmentName = 'fragment' as const;
 
+// WHATWG attribute-name rules: no whitespace, controls, or `" ' > / =` — those end/name-break the attribute in the parser
+const validAttrName = /^[^\s"'>/=\u0000-\u001F\u007F]+$/;
+
 export function toObject(
   vnode: JSX.Element,
   options: { escape: boolean },
@@ -295,6 +298,9 @@ function convertAttributesToString(inputAttributes: JSX.Attribute | undefined, e
   });
 
   Object.entries(escapeAttr(attributes, escapeMode)).forEach(([key, value]) => {
+    if (!validAttrName.test(key)) {
+      throw new ServerJSXComponentError(`Invalid attribute name: ${JSON.stringify(key)}`);
+    }
     if (value instanceof CssClass) {
       result.push(`${key}="${value.getName()}"`);
     } else if (key === 'noEscape') {
