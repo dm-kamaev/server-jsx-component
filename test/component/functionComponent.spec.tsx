@@ -1,5 +1,5 @@
 
-import { getJsxFactory, IgnisComp, render, JSX, Script, noEscape } from '../../src/index';
+import { getJsxFactory, IgnisComp, render, JSX, Script, noEscape, CssClass } from '../../src/index';
 
 describe('[IgnisComp: functional component]', function () {
   const h = getJsxFactory();
@@ -87,6 +87,15 @@ describe('[IgnisComp: functional component]', function () {
     expect(html(<input type="checkbox" checked={null} title={undefined}/>)).toBe('<input type="checkbox"></input>');
     expect(html(<input type="checkbox" checked={true}/>)).toBe('<input type="checkbox" checked="true"></input>');
     expect(html(<div data-x={false} aria-hidden={false} id={0}/>)).toBe('<div data-x="false" aria-hidden="false" id="0"></div>');
+  });
+
+  it('non-string attribute values are stringified and escaped', function () {
+    const html = (el: JSX.Element) => render.toObject(el, { escape: true }).html;
+    const evil = { toString: () => '"><script>alert(1)</script>' };
+
+    expect(html(<p data-x={evil}/>)).toBe('<p data-x="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;"></p>');
+    expect(html(<p data-x={['a<b']}/>)).toBe('<p data-x="a&lt;b"></p>');
+    expect(html(<div class={new CssClass('a"><i>x', {})}/>)).toBe('<div class="a&quot;&gt;&lt;i&gt;x"></div>');
   });
 
   it('noEscape() in children renders raw', function () {

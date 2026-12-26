@@ -1,5 +1,6 @@
 import { JSX, ArrayElement } from '../jsx.type';
 import { ServerJSXComponentError } from '../errors';
+import CssClass from '../element/CssClass';
 
 // shared by escape() and escapeMeta() — defined once so the two tables can't drift
 const sharedEscapes: { [name: string]: string } = {
@@ -56,7 +57,16 @@ export function escapeAttributes(attributes: JSX.Attribute): JSX.Attribute {
 
   const attr: JSX.Attribute = {};
   Object.entries(attributes).forEach(([name, value]) => {
-    attr[name] = value instanceof NoEscape ? value.data : escape(value);
+    if (value instanceof NoEscape) {
+      attr[name] = value.data;
+    } else if (value === null || value === undefined || typeof value === 'boolean' || typeof value === 'number' || typeof value === 'bigint') {
+      attr[name] = value;
+    } else if (value instanceof CssClass) {
+      attr[name] = escape(value.getName());
+    } else {
+      // shortcut: stringify before escaping so a hostile toString() cannot break out of the attribute — stringify anything exotic (array, Date) the way the serializer would
+      attr[name] = escape(String(value));
+    }
   });
   return attr;
 }
