@@ -560,4 +560,38 @@ describe('[IgnisComp: class component]', function () {
     expect(object.js).toMatchObject([ "console.log('js');" ]);
 
   });
+
+  it('replays css when the same vnode is rendered more than once', function () {
+    const h = getJsxFactory();
+    class Widget extends IgnisComp<{}> {
+      render() {
+        this.css({ color: 'red' });
+        return <div class={this.css({ color: 'blue' })} />;
+      }
+    }
+
+    const w = <Widget />;
+    const object = render.toObject(<div>{w}{w}{w}</div>, true);
+
+    expect(object.css).toHaveLength(2);
+    const classes = object.html.match(/class="[^"]*"/g) || [];
+    expect(classes).toHaveLength(3);
+    expect(new Set(classes).size).toBe(1);
+  });
+
+  it('throws when instances of a class call css() a different number of times', function () {
+    const h = getJsxFactory();
+    class Cond extends IgnisComp<{ extra?: boolean }> {
+      render() {
+        this.css({ color: 'red' });
+        if (this.props.extra) {
+          this.css({ color: 'blue' });
+        }
+        return <div />;
+      }
+    }
+
+    expect(() => render.toObject(<div><Cond /><Cond extra /></div>, true))
+      .toThrow(/css\(\) was called more times/);
+  });
 });

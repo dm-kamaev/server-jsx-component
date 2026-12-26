@@ -8,6 +8,7 @@ import { JSX, Js, Css } from './jsx.type';
 
 import generator, { IGenCssIdentifier } from './generator';
 import { escape, noEscape } from './jsx/escape';
+import { ServerJSXComponentError } from './errors';
 
 // interface methods for function component
 interface IInstance<TSharedData extends Record<string, any> = Record<string, any>> {
@@ -45,6 +46,7 @@ export default class IgnisComp<Props, Children = any[], SharedData extends Recor
   public setCss(css: Array<Css>) {
     this._useExternalCss = true;
     this._css = css;
+    this._orderCss = 0;
     return this;
   }
 
@@ -158,6 +160,11 @@ export default class IgnisComp<Props, Children = any[], SharedData extends Recor
   protected css(className: string, css: CssNode): CssClass;
   protected css(...arg) {
     if (this._useExternalCss) {
+      if (this._orderCss >= this._css.length) {
+        throw new ServerJSXComponentError(
+          `Component ${this.id}: css() was called more times than the ${this._css.length} rule(s) collected from an earlier instance of the same class; every instance of a class must call css() the same number of times`
+        );
+      }
       return this._css[this._orderCss++];
     }
     let obj: string | Link | CssClass;
@@ -173,7 +180,7 @@ export default class IgnisComp<Props, Children = any[], SharedData extends Recor
       const class_name = param1.replace(/^\./, '');
       obj = new CssClass(class_name, arg[1]);
     } else {
-      throw new Error(`Invalid arguments: ${arg.join(', ')}`);
+      throw new ServerJSXComponentError(`Invalid arguments: ${arg.join(', ')}`);
     }
 
     this._css.push(obj);

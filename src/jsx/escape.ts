@@ -1,4 +1,5 @@
 import { JSX, ArrayElement } from '../jsx.type';
+import { ServerJSXComponentError } from '../errors';
 
 const replacementText: { [name: string]: string } = {
   '&': '&amp;',
@@ -31,7 +32,7 @@ export function escape(child: ArrayElement<JSX.Children>): ArrayElement<JSX.Chil
   return child.replace(regExpForEscape, function ($1) {
     const output = replacementText[$1];
     if (!output) {
-      throw new Error(`[turbo-html]: Not found symbol for element ${$1}, input string ${child}`);
+      throw new ServerJSXComponentError(`[turbo-html]: Not found symbol for element ${$1}, input string ${child}`);
     }
     return output;
   });

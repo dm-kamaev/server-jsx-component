@@ -4,6 +4,8 @@
 // https://www.bram.us/2021/10/26/media-queries-level-4-media-query-range-contexts/
 // https://www.w3.org/TR/mediaqueries-4/
 
+import { ServerJSXComponentError } from './errors';
+
 type Operator = '>' | '<' | '<=';
 
 /**
@@ -32,7 +34,7 @@ export default function mediaRange(input: string): string {
   } else if (els.length === 5) {
     return `${mediaRange(els.slice(0, 3).join(' '))} and ${mediaRange(els.slice(2, 5).join(' '))}`;
   }
-  throw new Error(`Invalid media range "${input}"`);
+  throw new ServerJSXComponentError(`Invalid media range "${input}"`);
 };
 
 const enum_opposite_operator = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
@@ -41,7 +43,7 @@ function swapSymbol(els: [string, string, string]): [string, string, string] {
   const [left, operator, right] = els;
   const opposite_operator = enum_opposite_operator[operator];
   if (!opposite_operator) {
-    throw new Error(`Operator ${operator} is not valid`);
+    throw new ServerJSXComponentError(`Operator ${operator} is not valid`);
   }
   return [right, opposite_operator, left];
 }
@@ -58,13 +60,13 @@ function calcLimit(operator: Operator, input: string) {
   if (operator === '>') {
     const groups = input.match(/(?<digit>\d+)(?<measurement>\w+)/)?.groups;
     if (!groups) {
-      throw new Error(`Invalid media range: "${input}"`);
+      throw new ServerJSXComponentError(`Invalid media range: "${input}"`);
     }
     output = `${groups.digit}.01${groups.measurement}`;
   } else if (operator === '<') {
     const groups = input.match(/(?<digit>\d+)(?<measurement>\w+)/)?.groups;
     if (!groups) {
-      throw new Error(`Invalid media range: "${input}"`);
+      throw new ServerJSXComponentError(`Invalid media range: "${input}"`);
     }
     const digit = parseFloat(groups.digit);
     output = `${digit - 1}.99${groups.measurement}`;

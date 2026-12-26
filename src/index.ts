@@ -15,6 +15,7 @@ export { default as CssClass } from './element/CssClass';
 export { default as Link } from './element/Link';
 export { default as CssLink } from './element/CssLink';
 export { default as mediaRange } from './mediaRange';
+export { ServerJSXComponentError } from './errors';
 
 
 
