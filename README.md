@@ -259,7 +259,7 @@ class Book extends IgnisComp<
       // Inject script script src="..."
       this.script('/assets/book.js'),
       // Inject inline code as string
-      `[${data.map(el => el.id).join(',')}].forEach(id => new Book(id);`
+      `[${data.map(el => el.id).join(',')}].forEach(id => new Book(id));`
     ];
   }
 
@@ -336,7 +336,7 @@ console.log(obj.html);
     _onloadFuncName: '',
     _onloadCb: null
   },
-  '[1,2].forEach(id => new Book(id);'
+  '[1,2].forEach(id => new Book(id));'
 ]
 */
 console.log(obj.headJs);
@@ -679,7 +679,7 @@ class Book extends IgnisComp<
         console.log('Escaped value {`${this.escape('<body>')}`}');
       </JsCode>,
       this.script('/assets/book.js'),
-      `[${data.map(el => el.id).join(',')}].forEach(id => new Book(id);`
+      `[${data.map(el => el.id).join(',')}].forEach(id => new Book(id));`
     ];
   }
 

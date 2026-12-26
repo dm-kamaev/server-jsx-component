@@ -26,7 +26,7 @@ describe('[IgnisComp: class component]', function () {
             console.log('Escaped value {`${this.escape('<body>')}`}');
           </JsCode>,
           this.script('/assets/book.js'),
-          `[${data.map(el => el.id).join(',')}].forEach(id => new Book(id);`
+          `[${data.map(el => el.id).join(',')}].forEach(id => new Book(id));`
         ];
       }
 
@@ -90,7 +90,7 @@ describe('[IgnisComp: class component]', function () {
     expect(object.headJs).toHaveLength(3);
     expect(object.headJs[0]).toEqual("console.log('Escaped value &lt;body&gt;');");
     expect(object.headJs[1]).toBeInstanceOf(Script);
-    expect(object.headJs[2]).toEqual('[1].forEach(id => new Book(id);');
+    expect(object.headJs[2]).toEqual('[1].forEach(id => new Book(id));');
 
     expect(object.js).toMatchObject([
       'console.log("I am book in footer!!!");',
@@ -174,7 +174,7 @@ describe('[IgnisComp: class component]', function () {
             console.log('Escaped value {`${this.escape('<body>')}`}');
           </JsCode>,
           this.script('/assets/book.js'),
-          `[${data.map(el => el.id).join(',')}].forEach(id => new Book(id);`
+          `[${data.map(el => el.id).join(',')}].forEach(id => new Book(id));`
         ];
       }
 
@@ -238,7 +238,7 @@ describe('[IgnisComp: class component]', function () {
     expect(object.headJs).toHaveLength(3);
     expect(object.headJs[0]).toEqual("console.log('Escaped value &lt;body&gt;');");
     expect(object.headJs[1]).toBeInstanceOf(Script);
-    expect(object.headJs[2]).toEqual('[1].forEach(id => new Book(id);');
+    expect(object.headJs[2]).toEqual('[1].forEach(id => new Book(id));');
 
     expect(object.js).toMatchObject([
       'console.log("I am book in footer!!!");',
@@ -281,7 +281,7 @@ describe('[IgnisComp: class component]', function () {
             console.log('Escaped value {`${this.escape('<body>')}`}');
           </JsCode>,
           this.script('/assets/book.js'),
-          `[${data.map(el => el.id).join(',')}].forEach(id => new Book(id);`
+          `[${data.map(el => el.id).join(',')}].forEach(id => new Book(id));`
         ];
       }
 
@@ -406,7 +406,7 @@ describe('[IgnisComp: class component]', function () {
     expect(object.headJs).toHaveLength(4);
     expect(object.headJs[0]).toEqual("console.log('Escaped value &lt;body&gt;');");
     expect(object.headJs[1]).toBeInstanceOf(Script);
-    expect(object.headJs[2]).toEqual('[1,2].forEach(id => new Book(id);');
+    expect(object.headJs[2]).toEqual('[1,2].forEach(id => new Book(id));');
     expect(object.headJs[3]).toEqual(`console.log("I am functional component in head");', ' <script>alert("[{"id":34534},{"id":7777}]");</script>`);
 
     expect(object.js).toMatchObject([
@@ -436,7 +436,7 @@ describe('[IgnisComp: class component]', function () {
             console.log('Escaped value {`${this.escape('<body>')}`}');
           </JsCode>,
           this.script('/assets/book.js'),
-          `[${data.map(el => el.id).join(',')}].forEach(id => new Book(id);`
+          `[${data.map(el => el.id).join(',')}].forEach(id => new Book(id));`
         ];
       }
 

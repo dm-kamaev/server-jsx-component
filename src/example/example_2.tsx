@@ -41,7 +41,7 @@ class Book extends IgnisComp<{ data: { id: number; name: string; author: string;
         console.log('Escaped value {`${this.escape('<body>')}`}');
       </JsCode>,
       this.script('/assets/book.js'),
-      `[${data.map(el => el.id).join(',')}].forEach(id => new Book(id);`
+      `[${data.map(el => el.id).join(',')}].forEach(id => new Book(id));`
     ];
   }
 
@@ -105,7 +105,7 @@ class BookYear extends IgnisComp<{ year: number }> {
       <Fragment>
         {this.tpl
           .if(year < 1600, () => <span class={cl_early_year}>{year}</span>)
-          .else_if(year > 1600 && year > 1900, () => <span class={cl_middle_year}>{year}</span>)
+          .elseIf(year >= 1600 && year <= 1900, () => <span class={cl_middle_year}>{year}</span>)
           .else(<span class={cl_late_year}>{year}</span>)
         }
       </Fragment>
@@ -116,12 +116,12 @@ class BookYear extends IgnisComp<{ year: number }> {
 
 function FuncComponent(props: { id: number }) {
   IgnisComp.setDataForFuncComponent<{ id: number }>(FuncComponent, {
-    css: () =>[`
-    .example-description{border:1px solid red}
-  `],
+    css() {
+      this.css('.example-description{border:1px solid red}');
+    },
     sharedData: { id: props.id },
     headJs() {
-      return [`console.log("I am functional component in head");', ' <script>alert("${JSON.stringify(this.getSharedData())}");</script>`];
+      return [`console.log('I am functional component in head, sharedData = ${JSON.stringify(this.getSharedData())}');`];
     },
     js() {
       return [
@@ -147,24 +147,7 @@ class HtmlPage extends IgnisHtmlPage<any> {
   }
 
   keywords() {
-    return `
-      cfa,
-      cfa сертификат,
-      cfa level 1,
-      cfa exam,
-      cfa сертификат,
-      экзамен cfa,
-      подготовка к cfa level 1,
-      cfa mock exam,
-      пример теста cfa,
-      qbank cfa,
-      cfa задачи,
-      cfa вопросы,
-      тест cfa level 1,
-      cfa тест,
-      cfa экзамен подготовка,
-      cfa экзамен пример
-    `;
+    return 'jsx, server components, css-in-js, server-side rendering';
   }
 
 
