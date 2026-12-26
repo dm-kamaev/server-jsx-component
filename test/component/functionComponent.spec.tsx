@@ -107,7 +107,7 @@ describe('[IgnisComp: functional component]', function () {
 
     expect(() => render.toObject(<p {...attrs} />, { escape: true })).toThrow(ServerJSXComponentError);
     expect(() => render.toObject(<p {...attrs} />, { escape: false })).toThrow(ServerJSXComponentError);
-    expect(() => render.toObject(<p {...{ '': 'v' }} />, { escape: true })).toThrow(ServerJSXComponentError);
+    expect(() => render.toObject(<p {...({ '': 'v' } as any)} />, { escape: true })).toThrow(ServerJSXComponentError);
     expect(render.toObject(<div data-x="1" xml:lang="en" />, { escape: true }).html).toBe('<div data-x="1" xml:lang="en"></div>');
   });
 
@@ -131,7 +131,7 @@ describe('[IgnisComp: functional component]', function () {
     };
 
     const object = render.toObject(<Comp id={1} />, { escape: true });
-    expect(object.headJs).toEqual(['\\u003cbody\\u003e']);
+    expect(object.headJs).toEqual(['&lt;body&gt;']);
     expect(object.js).toEqual(['ok']);
   });
 

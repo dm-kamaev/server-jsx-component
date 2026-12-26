@@ -83,39 +83,6 @@ export function escapeMeta(value: string): string {
   return value.replace(regExpForEscapeMeta, $1 => replacementMeta[$1]);
 }
 
-// js string-literal context (this.escape): html entities are wrong here — <script> is raw text
-// and never decodes them, so escape to js escapes instead; a quoted value cannot break out of
-// its string and cannot close the <script> element
-const replacementJsString: { [name: string]: string } = {
-  '\\': '\\\\',
-  '\'': '\\\'',
-  '"': '\\"',
-  '`': '\\`',
-  '$': '\\$',
-  '<': '\\u003c',
-  '>': '\\u003e',
-  '&': '\\u0026',
-  '\n': '\\n',
-  '\r': '\\r',
-  '\u2028': '\\u2028',
-  '\u2029': '\\u2029',
-};
-
-// double the backslash key so it escapes itself inside the character class
-const jsStringChars = Object.keys(replacementJsString).join('').replace('\\', '\\\\');
-const regExpForEscapeJsString = new RegExp(`[${jsStringChars}]`, 'g');
-
-export function escapeJsString(value: string): string {
-  return value.replace(regExpForEscapeJsString, $1 => replacementJsString[$1]);
-}
-
-// whole js code blocks: only neutralize </script> breakout, never touch quotes — code must stay valid js.
-// \u003c (not <\/) so regex literals like split(/</) keep their meaning; regex/strings/comments all accept it.
-// shortcut: a< /b/ typed as a</b/ without spaces breaks, and <!-- tokenizer states are unhandled — escape those too if ever hit
-export function escapeJsCode(code: string): string {
-  return code.replace(/<\//g, '\\u003c/');
-}
-
 
 export function noEscape(input: string | JSX.Element) {
   return new NoEscape(input);

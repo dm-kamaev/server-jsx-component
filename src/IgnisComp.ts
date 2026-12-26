@@ -7,7 +7,7 @@ import tpl from './tpl';
 import { JSX, Js, Css } from './jsx.type';
 
 import generator, { IGenCssIdentifier } from './generator';
-import { escapeJsString, noEscape } from './jsx/escape';
+import { escape, noEscape } from './jsx/escape';
 import { ServerJSXComponentError } from './errors';
 
 // interface methods for function component
@@ -21,7 +21,7 @@ interface IInstance<TSharedData extends Record<string, any> = Record<string, any
   cssLink: (href: string) => CssLink;
   link: (href: string) => Link;
   script: (src: string) => Script;
-  escape: typeof escapeJsString;
+  escape: typeof escape;
   noEscape: typeof noEscape;
   tpl: typeof tpl;
   getSharedData: () => TSharedData[]
@@ -32,7 +32,7 @@ const _idByCtor = new WeakMap<object, string>();
 export default class IgnisComp<Props, Children = any[], SharedData extends Record<string, any> = Record<string, any>> implements JSX.IComponent<Props, Children> {
   readonly id: string;
   readonly tpl: typeof tpl = tpl;
-  readonly escape = escapeJsString;
+  readonly escape = escape;
   readonly noEscape = noEscape;
   private readonly _settings: { generatorClassName: IGenCssIdentifier['next']; generatorId: IGenCssIdentifier['next'] };
   private _css: Array<Css> = [];

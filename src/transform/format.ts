@@ -1,7 +1,7 @@
 import Link from '../element/Link';
 import Script from '../element/Script';
 import CssClass from '../element/CssClass';
-import { escapeMeta, escapeJsCode } from '../jsx/escape';
+import { escapeMeta } from '../jsx/escape';
 
 export default {
   title(title: string, escapeMode = true) {
@@ -45,29 +45,21 @@ function formatStyle(list: Array<CssClass | Link | string>, escapeMode = true) {
 
 function formatJs(list: Array<Script | string>, escapeMode = true) {
   let res = '';
-  let buf = '';
-  let pending = false;
-  // escape the concatenated buffer, not each entry: '</scr' + 'pt>' split across two entries would slip past per-entry escaping
-  const flush = () => {
-    if (pending) {
-      res += '<script>' + (escapeMode ? escapeJsCode(buf) : buf) + '</script>';
-      buf = '';
-      pending = false;
-    }
-  };
+  const tag = new StateTag('<script>', '</script>');
   list.forEach(el => {
     if (el instanceof Script) {
-      flush();
+      res += tag.close();
       res += el.toString(escapeMode);
     } else if (typeof el === 'string' && el.trim().startsWith('<script>')) {
-      flush();
+      res += tag.close();
       res += el;
     } else {
-      buf += el;
-      pending = true;
+      res += tag.open();
+      res += el;
     }
   });
-  flush();
+
+  res += tag.close();
 
   return res;
 }

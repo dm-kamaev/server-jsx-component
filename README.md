@@ -534,7 +534,7 @@ const h = getJsxFactory();
 class Page extends IgnisComp<{}> {
   headJs() {
     return [
-      // escape a value for a js string literal (quotes, < > & become js escapes)
+      // escape value by hand (js strings are not escaped automatically)
       `console.log('${this.escape('<body>')}');`,
     ];
   }
@@ -556,18 +556,12 @@ class Page extends IgnisComp<{}> {
   }
 }
 ```
-* `this.escape(value)` - escape a value for embedding inside a js string literal: quotes,
-  backslash, backtick, `$`, `<`, `>`, `&` and line separators become js escapes (not html
-  entities), so the value cannot break out of the string or of the `<script>` element.
+* `this.escape(value)` - escape value by hand (for example inside string of js code).
 * `this.noEscape(value) | noEscape(value)` - wrap trusted string or JSX element, it will be rendered as is.
 * `noEscape` - attribute of JSX node, disables escape for children of this node. The attribute itself is not rendered.
 
 Escaping rules:
-* Strings inside js code blocks (see [JavaScript](#javascript)) are made safe for the
-  `<script>` raw-text context when `{ escape: true }` is on: every `</` becomes `\u003c/` so
-  data cannot close the script tag, and the code stays valid js (quotes and operators are
-  never touched). Attribute `escape` of the wrapping element turns this on for one block
-  even when the option is off.
+* Strings inside js code blocks (see [JavaScript](#javascript)) are not escaped by default, attribute `escape` of wrapping element turns it on.
 * `title()`, `description()` and `keywords()` of `IgnisHtmlPage` are escaped too, but for these meta tags symbol `"` is replaced by `'` to keep `content="..."` unbroken.
 
 

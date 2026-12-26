@@ -33,7 +33,7 @@ describe('[toTurboHtml] – render for frawework @ignis-web/turbo-html { id, htm
 
     headJs() {
       return [
-        'console.log("This js code in <head>\\u003c/head>");',
+        'console.log("This js code in <head></head>");',
         <JsCode>console.log("This js code in {'<head></head>'}");</JsCode>,
         this.script('https://cdnjs.cloudflare.com/ajax/libs/highcharts/9.3.2/highcharts.js')
           .async()
@@ -44,7 +44,7 @@ describe('[toTurboHtml] – render for frawework @ignis-web/turbo-html { id, htm
     js() {
       return [
         this.script('https://cdnjs.cloudflare.com/ajax/libs/jquery.js'),
-        'console.log("This js code before \\u003c/body>");',
+        'console.log("This js code before </body>");',
         <JsCode>console.log("This js code before {'</body>'}");</JsCode>,
       ];
     }
@@ -109,7 +109,7 @@ describe('[toTurboHtml] – render for frawework @ignis-web/turbo-html { id, htm
     expect(data.id).toBe('test');
     expect(data.html).toEqual(`<div id="Z" class="a"><p>Count: 2</p><div id="1" class="b"><p class="list-book__name">Name: War and Peace</p><p class="list-book__author">Author: Leo Tolstoy</p><p>Year: 1863</p></div><div id="2" class="b"><p class="list-book__name">Name: White Fang</p><p class="list-book__author">Author: Jack London</p><p>Year: 1906</p></div><form class="refresh" action="#"><button type="submit">Refresh all</button></form></div>`);
     expect(data.css).toEqual(`<style>@media screen and (max-width:599px){.columns{display:block}}.column{display:flex;border-left:12px solid red;}</style><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@mdi/font@6.4.95/css/materialdesignicons.min.css"/><style>.b{color:red;}.b:focus{background-color:orange;}.list-book__author{text-transform:capitalize;}.list-book__name{font-size:16px}.refresh{border:1px solid red}</style>`);
-    expect(data.js).toEqual(`<script>console.log("This js code in <head>\\u003c/head>");console.log("This js code in <head>\\u003c/head>");</script><script>function onload_353534543(){console.log("Highcharts is loading");}</script><script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/9.3.2/highcharts.js" async onload="onload_353534543();"></script><script>console.log("I am functional component in head");alert("head");</script><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.js"></script><script>console.log("This js code before \\u003c/body>");console.log("This js code before \\u003c/body>");console.log("I am functional component in footer");alert("footer");</script>`);
+    expect(data.js).toEqual(`<script>console.log("This js code in <head></head>");console.log("This js code in <head></head>");</script><script>function onload_353534543(){console.log("Highcharts is loading");}</script><script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/9.3.2/highcharts.js" async onload="onload_353534543();"></script><script>console.log("I am functional component in head");alert("head");</script><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.js"></script><script>console.log("This js code before </body>");console.log("This js code before </body>");console.log("I am functional component in footer");alert("footer");</script>`);
   });
 
   it('[without minify]: render for frawework @ignis-web/turbo-html { id, html, css, js }', function () {
@@ -126,7 +126,7 @@ describe('[toTurboHtml] – render for frawework @ignis-web/turbo-html { id, htm
           border-left:12px solid red;
         }
       </style><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@mdi/font@6.4.95/css/materialdesignicons.min.css"/><style>.d{color:red;}.d:focus{background-color:orange;}.list-book__author{text-transform:capitalize;}.list-book__name{font-size: 16px}.refresh{border:1px solid red}</style>`);
-    expect(data.js).toEqual(`<script>console.log("This js code in <head>\\u003c/head>");console.log("This js code in <head>\\u003c/head>");</script><script>function onload_353534543(){console.log("Highcharts is loading");}</script><script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/9.3.2/highcharts.js" async onload="onload_353534543();"></script><script>console.log("I am functional component in head");alert("head");</script><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.js"></script><script>console.log("This js code before \\u003c/body>");console.log("This js code before \\u003c/body>");console.log("I am functional component in footer");alert("footer");</script>`);
+    expect(data.js).toEqual(`<script>console.log("This js code in <head></head>");console.log("This js code in <head></head>");</script><script>function onload_353534543(){console.log("Highcharts is loading");}</script><script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/9.3.2/highcharts.js" async onload="onload_353534543();"></script><script>console.log("I am functional component in head");alert("head");</script><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.js"></script><script>console.log("This js code before </body>");console.log("This js code before </body>");console.log("I am functional component in footer");alert("footer");</script>`);
   });
 
 
@@ -140,7 +140,7 @@ describe('[toTurboHtml] – render for frawework @ignis-web/turbo-html { id, htm
     expect(data.id).toBe(id);
     expect(data.html).toEqual(`<div id="${id}" class="e"><p>Count: 2</p><div id="1" class="f"><p class="list-book__name">Name: War and Peace</p><p class="list-book__author">Author: Leo Tolstoy</p><p>Year: 1863</p></div><div id="2" class="f"><p class="list-book__name">Name: White Fang</p><p class="list-book__author">Author: Jack London</p><p>Year: 1906</p></div><form class="refresh" action="#"><button type="submit">Refresh all</button></form></div>`);
     expect(data.css).toEqual(`<style>@media screen and (max-width:599px){.columns{display:block}}.column{display:flex;border-left:12px solid red;}</style><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@mdi/font@6.4.95/css/materialdesignicons.min.css"/><style>.f{color:red;}.f:focus{background-color:orange;}.list-book__author{text-transform:capitalize;}.list-book__name{font-size:16px}.refresh{border:1px solid red}</style>`);
-    expect(data.js).toEqual(`<script>console.log("This js code in <head>\\u003c/head>");console.log("This js code in <head>\\u003c/head>");</script><script>function onload_353534543(){console.log("Highcharts is loading");}</script><script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/9.3.2/highcharts.js" async onload="onload_353534543();"></script><script>console.log("I am functional component in head");alert("head");</script><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.js"></script><script>console.log("This js code before \\u003c/body>");console.log("This js code before \\u003c/body>");console.log("I am functional component in footer");alert("footer");</script>`);
+    expect(data.js).toEqual(`<script>console.log("This js code in <head></head>");console.log("This js code in <head></head>");</script><script>function onload_353534543(){console.log("Highcharts is loading");}</script><script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/9.3.2/highcharts.js" async onload="onload_353534543();"></script><script>console.log("I am functional component in head");alert("head");</script><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.js"></script><script>console.log("This js code before </body>");console.log("This js code before </body>");console.log("I am functional component in footer");alert("footer");</script>`);
   });
 
 

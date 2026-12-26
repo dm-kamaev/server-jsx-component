@@ -88,7 +88,7 @@ describe('[IgnisComp: class component]', function () {
     expect(object.css[2]).toBe('.list-book__name{font-size: 16px}');
 
     expect(object.headJs).toHaveLength(3);
-    expect(object.headJs[0]).toEqual("console.log('Escaped value \\u003cbody\\u003e');");
+    expect(object.headJs[0]).toEqual("console.log('Escaped value &lt;body&gt;');");
     expect(object.headJs[1]).toBeInstanceOf(Script);
     expect(object.headJs[2]).toEqual('[1].forEach(id => new Book(id));');
 
@@ -133,50 +133,8 @@ describe('[IgnisComp: class component]', function () {
     }
 
     const vnode = <Widget />;
-    expect(render.toObject(vnode, { escape: true }).headJs.join('')).toBe('<b>hi\\u003c/b>');
-    expect(render.toObject(vnode, { escape: true }).headJs.join('')).toBe('<b>hi\\u003c/b>');
-  });
-
-
-  it('escape: true covers inline js strings and keeps them valid js', function () {
-    const h = getJsxFactory();
-
-    class Widget extends IgnisComp<{}> {
-      render() {
-        return <div>w</div>;
-      }
-      headJs() {
-        return ["console.log('</script>');"];
-      }
-      js() {
-        return ["console.log('a</scr', 'ipt>b');"];
-      }
-    }
-
-    const on = render.toObject(<Widget />, { escape: true });
-    expect(on.headJs.join('')).toBe("console.log('\\u003c/script>');");
-    expect(on.js.join('')).toBe("console.log('a\\u003c/scr', 'ipt>b');");
-    expect(() => new Function(on.headJs.join(''))).not.toThrow();
-
-    const off = render.toObject(<Widget />, { escape: false });
-    expect(off.headJs.join('')).toBe("console.log('</script>');");
-  });
-
-
-  it('neutralizes </ split across adjacent js entries inside one script tag', function () {
-    const h = getJsxFactory();
-
-    class Widget extends IgnisComp<{}> {
-      render() {
-        return <div id="t">w</div>;
-      }
-      headJs() {
-        return ['log("<', '/script>")'];
-      }
-    }
-
-    const { js } = render.toTurboHtml(<Widget />, { targetElId: 't', escape: true });
-    expect(js).toBe('<script>log("\\u003c/script>")</script>');
+    expect(render.toObject(vnode, { escape: true }).headJs.join('')).toBe('&lt;b&gt;hi&lt;/b&gt;');
+    expect(render.toObject(vnode, { escape: true }).headJs.join('')).toBe('&lt;b&gt;hi&lt;/b&gt;');
   });
 
 
@@ -278,7 +236,7 @@ describe('[IgnisComp: class component]', function () {
     expect(object.css[2]).toBe('.list-book__name{font-size: 16px}');
 
     expect(object.headJs).toHaveLength(3);
-    expect(object.headJs[0]).toEqual("console.log('Escaped value \\u003cbody\\u003e');");
+    expect(object.headJs[0]).toEqual("console.log('Escaped value &lt;body&gt;');");
     expect(object.headJs[1]).toBeInstanceOf(Script);
     expect(object.headJs[2]).toEqual('[1].forEach(id => new Book(id));');
 
@@ -446,7 +404,7 @@ describe('[IgnisComp: class component]', function () {
     expect((object.css[6] as CssClass).getName()).toEqual('example-description');
 
     expect(object.headJs).toHaveLength(4);
-    expect(object.headJs[0]).toEqual("console.log('Escaped value \\u003cbody\\u003e');");
+    expect(object.headJs[0]).toEqual("console.log('Escaped value &lt;body&gt;');");
     expect(object.headJs[1]).toBeInstanceOf(Script);
     expect(object.headJs[2]).toEqual('[1,2].forEach(id => new Book(id));');
     expect(object.headJs[3]).toEqual(`console.log("I am functional component in head");', ' <script>alert("[{"id":34534},{"id":7777}]");</script>`);
