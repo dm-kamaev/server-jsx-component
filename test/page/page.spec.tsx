@@ -417,4 +417,20 @@ describe('[IgnisHtmlPage]', () => {
     const html = render.toHtmlPage(<SharedPage />, { escape: true });
     expect(html).toContain('<script>var ids = "42";</script>');
   });
+
+  it('page css/js/headJs are emitted once when the page root is a plain element', () => {
+    class PlainPage extends IgnisHtmlPage<{}, any[]> {
+      headJs() { return ['H();']; }
+      js() { return ['J();']; }
+      render() {
+        this.css('.p{color:red}');
+        return <p>hi</p>;
+      }
+    }
+
+    const html = render.toHtmlPage(<PlainPage />, { escape: true });
+    expect(html.match(/\.p\{color:red\}/g)).toHaveLength(1);
+    expect(html.match(/H\(\);/g)).toHaveLength(1);
+    expect(html.match(/J\(\);/g)).toHaveLength(1);
+  });
 })

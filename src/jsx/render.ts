@@ -6,6 +6,7 @@ import format from '../transform/format';
 import { JSX, Css, Js, ContextRender } from '../jsx.type';
 
 import { escape, escapeAttributes, NoEscape } from './escape';
+import { ServerJSXComponentError } from '../errors';
 import { ID_IF_ELSEIF_ELSE, ID_SWITCH_CASE } from '../tpl';
 
 const fragmentName = 'fragment' as const;
@@ -171,8 +172,20 @@ export function toHtmlPage(input: JSX.ElementPage, options: { escape: boolean })
   let listJs: Array<string | Script> = (vnode._js?.([vnode._sharedData]).map(convertJsInlineToString(context)) || []);
   let listStyle: Array<Css> = vnode._css ? vnode._css : [];
 
+  // The page's own css/js/headJs were already read above. Strip them from the vnode
+  // so toObject does not emit them again — a plain-element page root (no nested _build)
+  // otherwise re-registers them and every page-level rule/js appears twice.
+  const body = {
+    ...vnode,
+    _id: undefined,
+    _css: undefined,
+    _js: undefined,
+    _headJs: undefined,
+    _sharedData: undefined,
+  };
+
   // render components
-  const el = toObject(vnode, options.escape, context);
+  const el = toObject(body, options.escape, context);
   // console.log('el', el);
   // render components to string
   // const body = (el as any).children.map(el => toObject(el, options.escape, context));
@@ -221,7 +234,7 @@ export function toTurboHtml(vnode: JSX.Element, options: { targetElId?: string |
   if (!id) {
     id = domId;
     if (!id) {
-      throw new Error('Not found targetElId: not passed and not found in root component. You should pass targetElId or set id for root component');
+      throw new ServerJSXComponentError('Not found targetElId: not passed and not found in root component. You should pass targetElId or set id for root component');
     }
   }
 
