@@ -43,7 +43,7 @@ describe('[IgnisComp: functional component]', function () {
 
 
   it('functional component without escape', async function () {
-    const object = render.toObject(<FormatDate date={new Date('2023-09-23 01:00:00')} style={'color:<>red'}></FormatDate>, false);
+    const object = render.toObject(<FormatDate date={new Date('2023-09-23 01:00:00')} style={'color:<>red'}></FormatDate>, { escape: false });
 
     expect(object.html).toBe('<time datetime="2023-9-23" style="color:<>red">2023-9-23</time>');
     expect(object.css).toMatchObject(['.time{color: green}']);
@@ -56,7 +56,7 @@ describe('[IgnisComp: functional component]', function () {
   });
 
   it('functional component with escape', async function () {
-    const object = render.toObject(<FormatDate date={new Date('2023-09-23 01:00:00')} style={'"<script>alert(1);</script>"'}></FormatDate>, true);
+    const object = render.toObject(<FormatDate date={new Date('2023-09-23 01:00:00')} style={'"<script>alert(1);</script>"'}></FormatDate>, { escape: true });
 
     expect(object.html).toBe('<time datetime="2023-9-23" style="&quot;&lt;script&gt;alert(1);&lt;/script&gt;&quot;">2023-9-23</time>');
     expect(object.css).toMatchObject(['.time{color: green}']);
@@ -73,15 +73,15 @@ describe('[IgnisComp: functional component]', function () {
     const Badge = (props: { show?: boolean; title?: string }) => props.show && <p>{props.title}</p>;
     const Nothing = () => null as any;
 
-    expect(render.toObject(<Badge show={false}/>, true).html).toBe('');
-    expect(render.toObject(<Badge show={undefined}/>, true).html).toBe('');
-    expect(render.toObject(<Badge show={true} title={'a<b'}/>, true).html).toBe('<p>a&lt;b</p>');
-    expect(render.toObject(<div><Badge show={false}/><span>y</span></div>, true).html).toBe('<div><span>y</span></div>');
-    expect(render.toObject(<Nothing/>, true).html).toBe('');
+    expect(render.toObject(<Badge show={false}/>, { escape: true }).html).toBe('');
+    expect(render.toObject(<Badge show={undefined}/>, { escape: true }).html).toBe('');
+    expect(render.toObject(<Badge show={true} title={'a<b'}/>, { escape: true }).html).toBe('<p>a&lt;b</p>');
+    expect(render.toObject(<div><Badge show={false}/><span>y</span></div>, { escape: true }).html).toBe('<div><span>y</span></div>');
+    expect(render.toObject(<Nothing/>, { escape: true }).html).toBe('');
   });
 
   it('boolean/nullish attribute values are omitted; data-*/aria- keep "false"', function () {
-    const html = (el: JSX.Element) => render.toObject(el, true).html;
+    const html = (el: JSX.Element) => render.toObject(el, { escape: true }).html;
 
     expect(html(<input type="checkbox" checked={false}/>)).toBe('<input type="checkbox"></input>');
     expect(html(<input type="checkbox" checked={null} title={undefined}/>)).toBe('<input type="checkbox"></input>');
@@ -90,7 +90,7 @@ describe('[IgnisComp: functional component]', function () {
   });
 
   it('noEscape() in children renders raw', function () {
-    expect(render.toObject(<p>{noEscape('<b>raw</b>')}</p>, true).html).toBe('<p><b>raw</b></p>');
+    expect(render.toObject(<p>{noEscape('<b>raw</b>')}</p>, { escape: true }).html).toBe('<p><b>raw</b></p>');
   });
 
   it('function component exposes escape/noEscape/tpl on this', function () {
@@ -108,7 +108,7 @@ describe('[IgnisComp: functional component]', function () {
       return <div>{props.id}</div>;
     };
 
-    const object = render.toObject(<Comp id={1}/>, true);
+    const object = render.toObject(<Comp id={1}/>, { escape: true });
     expect(object.headJs).toEqual(['&lt;body&gt;']);
     expect(object.js).toEqual(['ok']);
   });
@@ -122,9 +122,9 @@ describe('[IgnisComp: functional component]', function () {
       return <div>ok</div>;
     };
 
-    expect(() => render.toObject(<Comp fail/>, true)).toThrow('boom');
+    expect(() => render.toObject(<Comp fail/>, { escape: true })).toThrow('boom');
     expect((Comp as any)._css).toBeUndefined();
-    expect(render.toObject(<Comp/>, true).html).toBe('<div>ok</div>');
+    expect(render.toObject(<Comp/>, { escape: true }).html).toBe('<div>ok</div>');
   });
 
 });

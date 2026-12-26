@@ -248,7 +248,7 @@ const doc: JSX.Element = (
   </Doc>
 );
 // Render to object
-const object = render.toObject(doc, true);
+const object = render.toObject(doc, { escape: true });
 console.log(object);
 
 

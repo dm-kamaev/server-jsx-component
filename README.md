@@ -40,7 +40,7 @@ const FormatDate = (props: { date: Date, style: string }) => {
 // second argument for turn on escape mode
 const obj = render.toObject(
   <FormatDate date={new Date()} style="color:red"></FormatDate>,
-  true
+  { escape: true }
 );
 // <time datetime="2023-10-7" style="color:red">2023-10-7</time>
 console.log(obj.html);
@@ -66,7 +66,7 @@ class FormatDate extends IgnisComp<{ date: Date, style: string }> {
 // second argument for turn on escape mode
 const obj = render.toObject(
   <FormatDate date={new Date()} style="color:red"></FormatDate>,
-  true
+  { escape: true }
 );
 // <time datetime="2023-10-7" style="color:red">2023-10-7</time>
 console.log(obj.html);
@@ -180,7 +180,7 @@ class Book extends IgnisComp<
 // second argument for turn on escape mode
 const obj = render.toObject(
   <Book id={1} author="Ivan Turgenev" name="Hunter's Notes" year={1852}></Book>,
-  true
+  { escape: true }
 );
 /*
 <div class="a">
@@ -307,7 +307,7 @@ const obj = render.toObject(
     )}
   </div>,
 // second argument for turn on escape mode
-  true
+  { escape: true }
 );
 /*
 <div>
@@ -403,7 +403,7 @@ const FormatDate = (props: { date: Date, style: string }) => {
 
 const obj = render.toObject(
   <FormatDate date={new Date()} style="color:red"></FormatDate>,
-  true
+  { escape: true }
 );
 // <time datetime="2023-10-7" style="color:red">2023-10-7</time>
 console.log(obj.html);

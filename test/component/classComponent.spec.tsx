@@ -79,7 +79,7 @@ describe('[IgnisComp: class component]', function () {
     const object = render.toObject(
       <div class="column">
         <Book data={book} title={'<script>alert("XSS");</script>'}></Book>
-      </div>, false);
+      </div>, { escape: false });
 
     expect(object.html).toEqual('<div class="column"><div class="a"><script>alert("XSS");</script><p class="list-book__name">Name: War and Peace</p><p class="list-book__author">Author: Leo Tolstoy</p><p>Year: 1863</p></div></div>');
     expect(object.css).toHaveLength(3);
@@ -112,7 +112,7 @@ describe('[IgnisComp: class component]', function () {
       }
     }
 
-    const object = render.toObject(<Widget />, true);
+    const object = render.toObject(<Widget />, { escape: true });
     expect(object.headJs.join('')).toBe('h1();');
     expect(object.js.join('')).toBe('a();b();');
   });
@@ -133,8 +133,8 @@ describe('[IgnisComp: class component]', function () {
     }
 
     const vnode = <Widget />;
-    expect(render.toObject(vnode, true).headJs.join('')).toBe('&lt;b&gt;hi&lt;/b&gt;');
-    expect(render.toObject(vnode, true).headJs.join('')).toBe('&lt;b&gt;hi&lt;/b&gt;');
+    expect(render.toObject(vnode, { escape: true }).headJs.join('')).toBe('&lt;b&gt;hi&lt;/b&gt;');
+    expect(render.toObject(vnode, { escape: true }).headJs.join('')).toBe('&lt;b&gt;hi&lt;/b&gt;');
   });
 
 
@@ -224,7 +224,7 @@ describe('[IgnisComp: class component]', function () {
     const object = render.toObject(
       <div class="column">
         <Book data={book} title={'<script>alert("XSS");</script>'}></Book>
-      </div>, true);
+      </div>, { escape: true });
 
     expect(object.html).toEqual(
       '<div class="column"><div class="b">&lt;script&gt;alert(&quot;XSS&quot;);&lt;/script&gt;'+
@@ -391,7 +391,7 @@ describe('[IgnisComp: class component]', function () {
         <ListBook books={books} title={<h1>User's list books:</h1>}></ListBook>
         <FuncComponent id={34534} />
         <FuncComponent id={7777} />
-      </div>, false);
+      </div>, { escape: false });
 
     expect(object.html).toEqual(`<div class="column"><div><h1>User's list books:</h1><p>Count: 2</p><div class="c"><p class="list-book__name">Name: War and Peace</p><p class="list-book__author">Author: Leo Tolstoy</p><p>Year: <span class="f">1863</span></p></div><div class="c"><p class="list-book__name">Name: White Fang</p><p class="list-book__author">Author: Jack London</p><p>Year: <span class="e">1906</span></p></div></div><section><header>I am functional component</header><footer class="example-description">34534</footer></section><section><header>I am functional component</header><footer class="example-description">7777</footer></section></div>`);
     expect(object.css).toHaveLength(7);
@@ -485,7 +485,7 @@ describe('[IgnisComp: class component]', function () {
       <div class="column">
         <Book data={book} title={'<script>alert("XSS");</script>'}></Book>
       </div>
-    , true);
+    , { escape: true });
     expect(object.html).toEqual('<div class="column"><div id="1" class="#">&lt;script&gt;alert(&quot;XSS&quot;);&lt;/script&gt;<p class="list-book__name">Name: War and Peace</p><p class="list-book__author">Author: Leo Tolstoy</p><p>Year: 1863</p></div></div>');
   });
 
@@ -548,7 +548,7 @@ describe('[IgnisComp: class component]', function () {
     const object = render.toObject(
       <div class="column">
         <ListBook books={books} title={<h1>User's list books:</h1>}></ListBook>
-      </div>, false);
+      </div>, { escape: false });
 
     expect(object.html).toEqual(`<div class="column"><div><h1>User's list books:</h1><p>Count: 2</p><div><p class="g">Author: Leo Tolstoy</p><p>Name: War and Peace</p><p>Year: 1863</p></div><div><p class="g">Author: Jack London</p><p>Name: White Fang</p><p>Year: 1906</p></div><div><h1>User's list books:</h1><p>Count: 1</p><div><p class="g">Author: Jack London</p><p>Name: White Fang</p><p>Year: 1906</p></div></div></div></div>`);
 
@@ -571,7 +571,7 @@ describe('[IgnisComp: class component]', function () {
     }
 
     const w = <Widget />;
-    const object = render.toObject(<div>{w}{w}{w}</div>, true);
+    const object = render.toObject(<div>{w}{w}{w}</div>, { escape: true });
 
     expect(object.css).toHaveLength(2);
     const classes = object.html.match(/class="[^"]*"/g) || [];
@@ -591,7 +591,7 @@ describe('[IgnisComp: class component]', function () {
       }
     }
 
-    expect(() => render.toObject(<div><Cond /><Cond extra /></div>, true))
+    expect(() => render.toObject(<div><Cond /><Cond extra /></div>, { escape: true }))
       .toThrow(/css\(\) was called more times/);
   });
 });

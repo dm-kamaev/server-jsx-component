@@ -13,11 +13,11 @@ const fragmentName = 'fragment' as const;
 
 export function toObject(
   vnode: JSX.Element,
-  escapeMode: boolean,
+  options: { escape: boolean },
   context: ContextRender = {},
 ) {
 
-  const { css, html, getHeadJs, getJs, domId } = traverseToObject(vnode, escapeMode, context);
+  const { css, html, getHeadJs, getJs, domId } = traverseToObject(vnode, options.escape, context);
 
   const headJs = getHeadJs.map(el => {
     return el.get(context[el.id].sharedData || []).map(convertJsInlineToString(context));
@@ -185,7 +185,7 @@ export function toHtmlPage(input: JSX.ElementPage, options: { escape: boolean })
   };
 
   // render components
-  const el = toObject(body, options.escape, context);
+  const el = toObject(body, { escape: options.escape }, context);
   // console.log('el', el);
   // render components to string
   // const body = (el as any).children.map(el => toObject(el, options.escape, context));
@@ -228,7 +228,7 @@ export function toHtmlPage(input: JSX.ElementPage, options: { escape: boolean })
 
 
 export function toTurboHtml(vnode: JSX.Element, options: { targetElId?: string | number; escape: boolean, minify?: boolean }) {
-  const { html, css: listStyle, headJs: listHeadJs, js: listJs, domId } = toObject(vnode, options.escape);
+  const { html, css: listStyle, headJs: listHeadJs, js: listJs, domId } = toObject(vnode, { escape: options.escape });
 
   let id = options.targetElId;
   if (!id) {

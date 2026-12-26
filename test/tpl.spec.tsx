@@ -5,12 +5,12 @@ describe('[tpl]', function () {
   const h = getJsxFactory();
 
   it('two if in attribute', async function () {
-    const result = render.toObject(<p {...tpl.if(true, () => ({ class: 'test' })).getAsAttr()} {...tpl.if(true, (id) => ({ id })).getAsAttr()}></p>, true);
+    const result = render.toObject(<p {...tpl.if(true, () => ({ class: 'test' })).getAsAttr()} {...tpl.if(true, (id) => ({ id })).getAsAttr()}></p>, { escape: true });
     expect(result.html).toEqual('<p class="test" id="true"></p>');
   });
 
   it('if and switch in attribute', async function () {
-    const result = render.toObject(<p {...tpl.if(true, () => ({ class: 'test' }))} {...tpl.switch(1).case(1, (id) => ({ id }))}></p>, true);
+    const result = render.toObject(<p {...tpl.if(true, () => ({ class: 'test' }))} {...tpl.switch(1).case(1, (id) => ({ id }))}></p>, { escape: true });
     expect(result.html).toEqual('<p class="test" id="1"></p>');
   });
 
@@ -22,13 +22,13 @@ describe('[tpl]', function () {
         .else(() => ({ class: 'closed' }))
       }
     ></p>;
-    expect(render.toObject(vnode, true).html).toBe('<p class="open" data-x="1"></p>');
+    expect(render.toObject(vnode, { escape: true }).html).toBe('<p class="open" data-x="1"></p>');
     open = false;
-    expect(render.toObject(vnode, true).html).toBe('<p class="closed"></p>');
+    expect(render.toObject(vnode, { escape: true }).html).toBe('<p class="closed"></p>');
   });
 
   it('two if in attribute (without attributes)', async function () {
-    const result = render.toObject(<p {...tpl.if(false, () => ({ class: 'test' })).getAsAttr()} {...tpl.if(false, (id) => ({ id })).getAsAttr()}></p>, true);
+    const result = render.toObject(<p {...tpl.if(false, () => ({ class: 'test' })).getAsAttr()} {...tpl.if(false, (id) => ({ id })).getAsAttr()}></p>, { escape: true });
     expect(result.html).toEqual('<p></p>');
   });
 
@@ -48,7 +48,7 @@ describe('[tpl]', function () {
         .case(1, (id) => ({ id }))
         .case(2, (id) => ({ id }))
         .default((id) => ({ id }))
-      }></p>, true);
+      }></p>, { escape: true });
     expect(result.html).toEqual(expected);
   });
 
@@ -62,7 +62,7 @@ describe('[tpl]', function () {
       .if('key1' in object && object.key1, (value) => <p>object has key1, value = {value} (type string)</p>)
       .elseIf('key2' in object && object.key2, (value) => <p>object has key2, value = {value} (type number)</p>)
       .else(() => `<p>is unknown object</p>`)
-    }</div>, true);
+    }</div>, { escape: true });
     expect(result.html).toBe(`<div>${expected}</div>`);
   });
 
@@ -75,7 +75,7 @@ describe('[tpl]', function () {
       .if('key1' in object && object.key1,<p>object has key1, value = key1 (type string)</p>)
       .elseIf('key2' in object && object.key2, <p>object has key2, value = 3453 (type number)</p>)
       .else(<p>is unknown object</p>)
-    }</div>, true);
+    }</div>, { escape: true });
     expect(result.html).toBe(`<div>${expected}</div>`);
   });
 
@@ -88,7 +88,7 @@ describe('[tpl]', function () {
       .if('key1' in object && object.key1, '<p>object has key1, value = key1 (type string)</p>')
       .elseIf('key2' in object && object.key2, () => '<p>object has key2, value = 3453 (type number)</p>')
       .else('<p>is unknown object</p>')
-    }</div>, false);
+    }</div>, { escape: false });
     expect(result.html).toBe(`<div>${expected}</div>`);
   });
 
@@ -101,7 +101,7 @@ describe('[tpl]', function () {
       .if('key1' in object && object.key1, () => ({ branch: 'if' }))
       .elseIf('key2' in object && object.key2, () => ({ branch: 'else if' }))
       .else(() => ({ branch: 'else' }))
-    }</div>, true);
+    }</div>, { escape: true });
     expect(result.html).toBe(`${expected}`);
   });
 
@@ -116,7 +116,7 @@ describe('[tpl]', function () {
       .case(1, (val) => <p>{val}</p>)
       .case([2, 3], (val) => <div>{val}</div>)
       .default((val) => <span>{val}</span>)
-    }</div>, true);
+    }</div>, { escape: true });
     expect(result.html).toBe(`<div>${expected}</div>`);
   });
 
@@ -129,7 +129,7 @@ describe('[tpl]', function () {
       .switch(value)
       .case(1, (val) => <p>{val}</p>)
       .case(2, (val) => <div>{val}</div>)
-    }</div>, true);
+    }</div>, { escape: true });
     expect(result.html).toBe(`<div>${expected}</div>`);
   });
 
@@ -144,7 +144,7 @@ describe('[tpl]', function () {
       .case(1, <p>1</p>)
       .case([2, 3], <div>2 or 3</div>)
       .default(<span>other</span>)
-    }</div>, true);
+    }</div>, { escape: true });
     expect(result.html).toBe(`<div>${expected}</div>`);
   });
 
@@ -159,7 +159,7 @@ describe('[tpl]', function () {
       .case(1, () => `<p>1</p>`)
       .case([2, 3], `<div>2 or 3</div>`)
       .default(() => `<span>other</span>`)
-    }</div>, false);
+    }</div>, { escape: false });
     expect(result.html).toBe(`<div>${expected}</div>`);
   });
 
@@ -174,7 +174,7 @@ describe('[tpl]', function () {
       .case(1, () => ({ branch: 'case 1' }))
       .case([2, 3], ({ branch: 'case 2' }))
       .default(() => ({ branch: 'default' }))
-    }</div>, false);
+    }</div>, { escape: false });
     expect(result.html).toBe(`${expected}`);
   });
 
@@ -195,13 +195,13 @@ describe('[tpl]', function () {
 
   it('renders nothing for null, undefined and boolean children', () => {
     const cond = false;
-    const result = render.toObject(<div>{cond && <p>x</p>}{null}{undefined}{true}<span>y</span></div>, true);
+    const result = render.toObject(<div>{cond && <p>x</p>}{null}{undefined}{true}<span>y</span></div>, { escape: true });
     expect(result.html).toBe('<div><span>y</span></div>');
   });
 
   it('tpl.class omits class when no flag is true', () => {
-    expect(render.toObject(<div {...tpl.class({ danger: false, success: false })}></div>, true).html).toBe('<div></div>');
-    expect(render.toObject(<div {...tpl.class({ danger: true, success: false })}></div>, true).html).toBe('<div class="danger"></div>');
+    expect(render.toObject(<div {...tpl.class({ danger: false, success: false })}></div>, { escape: true }).html).toBe('<div></div>');
+    expect(render.toObject(<div {...tpl.class({ danger: true, success: false })}></div>, { escape: true }).html).toBe('<div class="danger"></div>');
   });
 
   it('renders arrays returned by tpl.if/switch callbacks', () => {
@@ -211,7 +211,7 @@ describe('[tpl]', function () {
         {tpl.switch(1).case(1, () => [<i>c</i>])}
         {tpl.if(true, () => ['x', ['y', <b>z</b>]])}
         {tpl.if(false, () => [<span>no</span>])}
-      </div>, true);
+      </div>, { escape: true });
     expect(result.html).toBe('<div><span>a</span>b<i>c</i>xy<b>z</b></div>');
   });
 });
