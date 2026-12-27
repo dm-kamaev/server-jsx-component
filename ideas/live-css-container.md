@@ -1,8 +1,6 @@
-# Ideas
+# Idea C: Live CSS container — make conditional `css()` calls work
 
-## Idea C: Live CSS container — make conditional `css()` calls work
-
-### Problem
+## Problem
 
 Every instance of a component class must call `css()` the same number of times,
 in the same order. The first instance's rules are collected; later instances
@@ -16,7 +14,7 @@ The README already documents this constraint ("You shouldn't create css inside
 block if/else… It will not work!"). The blessed pattern is a fixed call count
 with conditional _use_ of the returned objects — see `BookYear` in the tests.
 
-### Why it's hard now
+## Why it's hard now
 
 Two structural reasons:
 
@@ -29,7 +27,7 @@ Two structural reasons:
    (`<A1/><A2/>` loses it, some nested cases keep it), so "just append on
    overflow" is silently wrong rather than a safe fallback.
 
-### Proposal
+## Proposal
 
 Replace the per-frame `concat` accumulation with **one live CSS container per
 render**. Rules are appended to the container as instances mint them; the final
@@ -41,7 +39,7 @@ container grow) and keep class-name stability via a body → generated-name map.
 - `setCss`/`_orderCss` positional replay becomes unnecessary (or a fast path
   when the call count matches).
 
-### Cost
+## Cost
 
 - Rewrites the CSS accumulation in `render.ts` (live container instead of
   per-frame `concat`) and likely the `setCss`/`_orderCss` mechanism.
@@ -49,10 +47,3 @@ container grow) and keep class-name stability via a body → generated-name map.
   `"f"`/`"e"` in `BookYear`) and exact css ordering, because minting order
   changes.
 - Forces a dedup-semantics decision: per-component-class vs per-rule-body.
-
-## References
-
-- https://github.com/cyokodog/vnode-parser (migrated from the old `todo.md`)
-
-Support object as second parameter instead of boolean
-const result = render.toObject(<div>{cond && <p>x</p>}{null}{undefined}{true}<span>y</span></div>, true);
