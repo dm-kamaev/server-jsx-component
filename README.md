@@ -525,6 +525,17 @@ console.log(obj.html);
 ```
 Escaped symbols: `&` becomes `&amp;`, `<` becomes `&lt;`, `>` becomes `&gt;`, `"` becomes `&quot;`, `'` becomes `&#39;`.
 
+JavaScript in `headJs()`/`js()` is code, not markup — it is never HTML-escaped (HTML entities are not decoded inside `<script>`, so escaping would corrupt the code). Instead, when escape is on, `<script`/`</script` inside the code is neutralized once after all entries are joined (`s` becomes `\u0073`), so a `</script>` breakout — even one split across entries — cannot close the tag; the code still runs because JS reads `\u0073` as `s`. Untrusted data must not be pasted into code as text — serialize it instead:
+```tsx
+import { serializeJsValue } from '@ignis-web/server-jsx-component';
+
+headJs() {
+  // complete quoted expression — do not add quotes around it
+  return [`init(${serializeJsValue(this.getListSharedData())});`];
+}
+```
+`serializeJsValue` escapes `<`, `>`, `&`, U+2028 and U+2029, so quote and `</script>` breakouts are impossible; it throws on cyclic or non-JSON values (the `JSON.stringify` contract).
+
 For trusted html escape may be disabled for specific value or for whole node:
 ```tsx
 import { getJsxFactory, render, IgnisComp, noEscape, JSX } from '@ignis-web/server-jsx-component';
@@ -561,7 +572,7 @@ class Page extends IgnisComp<{}> {
 * `noEscape` - attribute of JSX node, disables escape for children of this node. The attribute itself is not rendered.
 
 Escaping rules:
-* Strings inside js code blocks (see [JavaScript](#javascript)) are not escaped by default, attribute `escape` of wrapping element turns it on.
+* Strings inside js code blocks (see [JavaScript](#javascript)) are never HTML-escaped. With escape on, `<script`/`</script` in the joined code is neutralized (`s` → `\u0073`); with escape off, attribute `escape` of the wrapping element opts that js block into the same neutralization. A string entry that is a full `<script>...</script>` tag is passed through as-is (trusted raw path). `render.toObject` returns js fragments as-is — if you build `<script>` tags yourself, call `escapeInlineScriptRawText(joined)`.
 * `title()`, `description()` and `keywords()` of `IgnisHtmlPage` are escaped too, but for these meta tags symbol `"` is replaced by `'` to keep `content="..."` unbroken.
 
 

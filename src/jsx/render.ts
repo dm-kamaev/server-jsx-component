@@ -5,7 +5,7 @@ import format from '../transform/format';
 
 import { JSX, Css, Js, ContextRender } from '../jsx.type';
 
-import { escape, escapeAttributes, NoEscape } from './escape';
+import { escape, escapeAttributes, escapeInlineScriptRawText, NoEscape } from './escape';
 import { ServerJSXComponentError } from '../errors';
 import { ID_IF_ELSEIF_ELSE, ID_SWITCH_CASE } from '../tpl';
 
@@ -23,11 +23,11 @@ export function toObject(
   const { css, html, getHeadJs, getJs, domId } = traverseToObject(vnode, options.escape, context);
 
   const headJs = getHeadJs.map(el => {
-    return el.get(context[el.id].sharedData || []).map(convertJsInlineToString(context));
+    return el.get(context[el.id].sharedData || []).map(convertJsInlineToString(context, options.escape));
   }).flat();
 
   const js = getJs.map(el => {
-    return el.get(context[el.id].sharedData || []).map(convertJsInlineToString(context));
+    return el.get(context[el.id].sharedData || []).map(convertJsInlineToString(context, options.escape));
   }).flat();
 
   return { css, html, headJs, js, domId };
@@ -171,8 +171,8 @@ export function toHtmlPage(input: JSX.ElementPage, options: { escape: boolean })
   // console.dir(children, { depth: 10 });
 
   // let listHtml: Array<string | number> = [];
-  let listHeadJs: Array<string | Script> = (vnode._headJs?.([vnode._sharedData]).map(convertJsInlineToString(context)) || []);
-  let listJs: Array<string | Script> = (vnode._js?.([vnode._sharedData]).map(convertJsInlineToString(context)) || []);
+  let listHeadJs: Array<string | Script> = (vnode._headJs?.([vnode._sharedData]).map(convertJsInlineToString(context, options.escape)) || []);
+  let listJs: Array<string | Script> = (vnode._js?.([vnode._sharedData]).map(convertJsInlineToString(context, options.escape)) || []);
   let listStyle: Array<Css> = vnode._css ? vnode._css : [];
 
   // The page's own css/js/headJs were already read above. Strip them from the vnode
@@ -249,7 +249,7 @@ export function toTurboHtml(vnode: JSX.Element, options: { targetElId?: string |
 }
 
 
-function convertJsInlineToString(context: ContextRender) {
+function convertJsInlineToString(context: ContextRender, escapeMode: boolean) {
   return function (input: Js) {
     if (input === null || input === undefined || typeof input === 'boolean') {
       return '';
@@ -261,10 +261,13 @@ function convertJsInlineToString(context: ContextRender) {
       return input;
     }
     const el = input._build?.(context) || input;
-    const children = el.attributes?.escape && el.children
-      ? el.children.map(item => escape(item))
-      : el.children;
-    return `${(children || []).join('')}`;
+    const code = `${(el.children || []).map(item => item instanceof NoEscape ? item.data : item).join('')}`;
+    // per-element `escape` is the local opt-in when the global escape option is off;
+    // with escape on, formatJs neutralizes the whole joined <script> block once (join-time catches split breakouts)
+    if (escapeMode || !el.attributes?.escape) {
+      return code;
+    }
+    return escapeInlineScriptRawText(code);
   };
 }
 

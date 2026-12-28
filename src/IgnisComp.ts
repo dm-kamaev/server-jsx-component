@@ -7,7 +7,7 @@ import tpl from './tpl';
 import { JSX, Js, Css } from './jsx.type';
 
 import generator, { IGenCssIdentifier } from './generator';
-import { escape, noEscape } from './jsx/escape';
+import { escape, noEscape, serializeJsValue } from './jsx/escape';
 import { ServerJSXComponentError } from './errors';
 
 // interface methods for function component
@@ -23,6 +23,7 @@ interface IInstance<TSharedData extends Record<string, any> = Record<string, any
   script: (src: string) => Script;
   escape: typeof escape;
   noEscape: typeof noEscape;
+  serializeJsValue: typeof serializeJsValue;
   tpl: typeof tpl;
   getSharedData: () => TSharedData[]
 }
@@ -34,6 +35,7 @@ export default class IgnisComp<Props, Children = any[], SharedData extends Recor
   readonly tpl: typeof tpl = tpl;
   readonly escape = escape;
   readonly noEscape = noEscape;
+  readonly serializeJsValue = serializeJsValue;
   private readonly _settings: { generatorClassName: IGenCssIdentifier['next']; generatorId: IGenCssIdentifier['next'] };
   private _css: Array<Css> = [];
   private _sharedData: SharedData = {} as SharedData;
@@ -68,6 +70,7 @@ export default class IgnisComp<Props, Children = any[], SharedData extends Recor
       script: comp.script.bind(comp),
       escape: comp.escape.bind(comp),
       noEscape: comp.noEscape.bind(comp),
+      serializeJsValue: comp.serializeJsValue.bind(comp),
       tpl: comp.tpl,
       getSharedData: () => [],
     };

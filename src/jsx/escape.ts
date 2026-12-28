@@ -84,6 +84,29 @@ export function escapeMeta(value: string): string {
 }
 
 
+// HTML <script> is raw text: entities are never decoded there, so escaping code with html entities breaks it.
+// Neutralize the tag recognition instead — `<script`/`</script` in any case. Replacing only the `s` keeps valid
+// code valid (`0</b/` comparison+regex, regex `/<\/s/`, strings), unlike replacing `<` or `/`.
+const regExpForScriptTag = /(<\/|<)(s)(cript)/gi;
+
+export function escapeInlineScriptRawText(code: string): string {
+  return code.replace(regExpForScriptTag, (_match, open: string, s: string) =>
+    open + (s === 's' ? '\\u0073' : '\\u0053') + 'cript');
+}
+
+const regExpForJsValue = /[<>&\u2028\u2029]/g;
+
+/**
+ * Serialize a JSON-compatible value as a complete JavaScript expression (including quotes)
+ * safe to paste into code: quote/`</script>`-breakout impossible, U+2028/29 escaped.
+ * Usage: `init(${serializeJsValue(data)})` — do not add quotes around it.
+ * Throws on cyclic or non-JSON values (JSON.stringify contract).
+ */
+export function serializeJsValue(value: unknown): string {
+  return (JSON.stringify(value) as string).replace(regExpForJsValue, (c: string) =>
+    '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+}
+
 export function noEscape(input: string | JSX.Element) {
   return new NoEscape(input);
 }

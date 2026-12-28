@@ -1,7 +1,7 @@
 import Link from '../element/Link';
 import Script from '../element/Script';
 import CssClass from '../element/CssClass';
-import { escapeMeta } from '../jsx/escape';
+import { escapeMeta, escapeInlineScriptRawText } from '../jsx/escape';
 
 export default {
   title(title: string, escapeMode = true) {
@@ -45,21 +45,27 @@ function formatStyle(list: Array<CssClass | Link | string>, escapeMode = true) {
 
 function formatJs(list: Array<Script | string>, escapeMode = true) {
   let res = '';
-  const tag = new StateTag('<script>', '</script>');
+  let buf = '';
+  // join first, escape once — a breakout split across entries ('</scr' + 'ipt>') only exists after joining
+  const flush = () => {
+    if (buf !== '') {
+      res += '<script>' + (escapeMode ? escapeInlineScriptRawText(buf) : buf) + '</script>';
+      buf = '';
+    }
+  };
   list.forEach(el => {
     if (el instanceof Script) {
-      res += tag.close();
+      flush();
       res += el.toString(escapeMode);
     } else if (typeof el === 'string' && el.trim().startsWith('<script>')) {
-      res += tag.close();
+      flush();
       res += el;
     } else {
-      res += tag.open();
-      res += el;
+      buf += el;
     }
   });
 
-  res += tag.close();
+  flush();
 
   return res;
 }

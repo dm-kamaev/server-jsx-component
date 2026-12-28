@@ -121,7 +121,7 @@ describe('[IgnisComp: class component]', function () {
   it('re-render does not double-escape a shared inline js element', function () {
     const h = getJsxFactory();
 
-    const sharedJs = <fragment escape>{'<b>hi</b>'}</fragment>;
+    const sharedJs = <fragment escape>{'<script>hi</script>'}</fragment>;
 
     class Widget extends IgnisComp<{}> {
       render() {
@@ -133,8 +133,10 @@ describe('[IgnisComp: class component]', function () {
     }
 
     const vnode = <Widget />;
-    expect(render.toObject(vnode, { escape: true }).headJs.join('')).toBe('&lt;b&gt;hi&lt;/b&gt;');
-    expect(render.toObject(vnode, { escape: true }).headJs.join('')).toBe('&lt;b&gt;hi&lt;/b&gt;');
+    expect(render.toObject(vnode, { escape: true }).headJs.join('')).toBe('<script>hi</script>');
+    expect(render.toObject(vnode, { escape: true }).headJs.join('')).toBe('<script>hi</script>');
+    expect(render.toObject(vnode, { escape: false }).headJs.join('')).toBe('<\\u0073cript>hi</\\u0073cript>');
+    expect(render.toObject(vnode, { escape: false }).headJs.join('')).toBe('<\\u0073cript>hi</\\u0073cript>');
   });
 
 

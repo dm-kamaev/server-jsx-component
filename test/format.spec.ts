@@ -19,4 +19,37 @@ describe('[format.ts]', function () {
     expect(format.description('a & b < c', false)).toEqual('<meta name="description" content="a & b < c">');
     expect(format.keywords('a & b < c', false)).toEqual('<meta name="keywords" content="a & b < c">');
   });
+
+  it('neutralizes script-tag breakouts in joined js buffer', function () {
+    expect(format.js(['alert(1)</script><script>alert(2)']))
+      .toEqual('<script>alert(1)</\\u0073cript><\\u0073cript>alert(2)</script>');
+  });
+
+  it('neutralizes a breakout split across js entries', function () {
+    expect(format.js(['log("</scr', 'ipt>")']))
+      .toEqual('<script>log("</\\u0073cript>")</script>');
+  });
+
+  it('neutralizes uppercase </SCRIPT> case-insensitively', function () {
+    expect(format.js(['x</SCRIPT>y'])).toEqual('<script>x</\\u0053cript>y</script>');
+  });
+
+  it('keeps js raw when escapeMode is false', function () {
+    expect(format.js(['a</script>b'], false)).toEqual('<script>a</script>b</script>');
+  });
+
+  it('passes full <script> entries through verbatim', function () {
+    expect(format.js(['<script>alert(1)</script>'])).toEqual('<script>alert(1)</script>');
+  });
+
+  it('neutralized js is still valid js', function () {
+    const code = format.js(['const s = "a</script>b"; return s === "a</script>b";'])
+      .replace(/^<script>/, '').replace(/<\/script>$/, '');
+    expect(new Function(code)()).toBe(true);
+  });
+
+  it('leaves comparison and regex code untouched', function () {
+    expect(format.js(['return 0</b/.test("b")']))
+      .toEqual('<script>return 0</b/.test("b")</script>');
+  });
 });

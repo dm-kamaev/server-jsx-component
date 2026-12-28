@@ -40,8 +40,9 @@ collects only `this.css()` calls — the return value of the `css` option is ign
   object, not a positional boolean.
 - Attribute-name validation and non-string attribute value stringification run in *both* escape
   modes by design (security, not escaping) and throw `ServerJSXComponentError` on invalid names.
-- Before touching `src/jsx/escape.ts` read `KNOWN_ISSUES.md`: inline-JS strings in `headJs()`/`js()`
-  are raw by default, `escapeMeta` rewrites `"` → `'`, and the escape helpers have no unit specs.
+- Before touching `src/jsx/escape.ts` read `KNOWN_ISSUES.md`: js code in `headJs()`/`js()` is never
+  HTML-escaped (join-time `<script`/`</script` neutralization instead), `escapeMeta` rewrites `"` → `'`,
+  and `escape()`/`escapeAttributes()` still have no unit specs.
 
 ## Casts
 
