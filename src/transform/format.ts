@@ -1,20 +1,20 @@
 import Link from '../element/Link';
 import Script from '../element/Script';
 import CssClass from '../element/CssClass';
-import { escapeMeta, escapeInlineScriptRawText } from '../jsx/escape';
+import { escape, escapeInlineScriptRawText } from '../jsx/escape';
 
 export default {
   title(title: string, escapeMode = true) {
     title = title.trim().replace(/\s+/g, ' ');
-    return '<title>' + (escapeMode ? escapeMeta(title) : title) + '</title>';
+    return '<title>' + (escapeMode ? escape(title) : title) + '</title>';
   },
   description(description: string, escapeMode = true) {
     description = description.trim().replace(/\s+/g, ' ');
-    return '<meta name="description" content="' + (escapeMode ? escapeMeta(description) : description) + '">';
+    return '<meta name="description" content="' + (escapeMode ? escape(description) : description) + '">';
   },
   keywords(keywords: string, escapeMode = true) {
     keywords = keywords.trim().replace(/\s+/g, ' ');
-    return '<meta name="keywords" content="' + (escapeMode ? escapeMeta(keywords) : keywords) + '">';
+    return '<meta name="keywords" content="' + (escapeMode ? escape(keywords) : keywords) + '">';
   },
   style: formatStyle,
   js: formatJs

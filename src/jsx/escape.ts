@@ -2,7 +2,6 @@ import { JSX, ArrayElement } from '../jsx.type';
 import { ServerJSXComponentError } from '../errors';
 import CssClass from '../element/CssClass';
 
-// shared by escape() and escapeMeta() — defined once so the two tables can't drift
 const sharedEscapes: { [name: string]: string } = {
   '&': '&amp;',
   '<': '&lt;',
@@ -70,19 +69,6 @@ export function escapeAttributes(attributes: JSX.Attribute): JSX.Attribute {
   });
   return attr;
 }
-
-// title/meta values: `"` becomes `'` on purpose — the displayed description reads "He said 'hi'" instead of showing HTML quote entities (also keeps `content="..."` unbroken)
-const replacementMeta: { [name: string]: string } = {
-  ...sharedEscapes,
-  '"': '\'',
-};
-
-const regExpForEscapeMeta = new RegExp(`(${Object.keys(replacementMeta).join('|')})`, 'g');
-
-export function escapeMeta(value: string): string {
-  return value.replace(regExpForEscapeMeta, $1 => replacementMeta[$1]);
-}
-
 
 // HTML <script> is raw text: entities are never decoded there, so escaping code with html entities breaks it.
 // Neutralize the tag recognition instead — `<script`/`</script` in any case. Replacing only the `s` keeps valid

@@ -603,7 +603,7 @@ class Page extends IgnisComp<{}> {
 #### Escaping rules
 
 - Strings inside js code blocks (see [JavaScript](#javascript)) are never HTML-escaped. With escape on, `<script`/`</script` in the joined code is neutralized (`s` → `\u0073`); with escape off, attribute `escape` of the wrapping element opts that js block into the same neutralization. A string entry that is a full `<script>...</script>` tag is passed through as-is (trusted raw path). `render.toObject` returns js fragments as-is — if you build `<script>` tags yourself, call `escapeInlineScriptRawText(joined)`.
-- `title()`, `description()` and `keywords()` of `IgnisHtmlPage` are escaped too, but for these meta tags symbol `"` is replaced by `'` to keep `content="..."` unbroken.
+- `title()`, `description()` and `keywords()` of `IgnisHtmlPage` are escaped too: `"` becomes `&quot;`, which HTML parsers decode back to `"` when reading the text/attribute value.
 
 ### Html Page
 

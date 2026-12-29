@@ -9,9 +9,17 @@ describe('[format.ts]', function () {
 
   it('escapes < and > in description and keywords', function () {
     expect(format.description('"><script>alert(1)</script>'))
-      .toEqual('<meta name="description" content="\'&gt;&lt;script&gt;alert(1)&lt;/script&gt;">');
+      .toEqual('<meta name="description" content="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;">');
     expect(format.keywords('a < b > c'))
       .toEqual('<meta name="keywords" content="a &lt; b &gt; c">');
+  });
+
+  it('keeps double quotes as &quot; instead of rewriting them to single quotes', function () {
+    expect(format.title('He said "hi"')).toEqual('<title>He said &quot;hi&quot;</title>');
+    expect(format.description('He said "hi"'))
+      .toEqual('<meta name="description" content="He said &quot;hi&quot;">');
+    expect(format.keywords('"a", "b"'))
+      .toEqual('<meta name="keywords" content="&quot;a&quot;, &quot;b&quot;">');
   });
 
   it('leaves values raw when escapeMode is false', function () {
