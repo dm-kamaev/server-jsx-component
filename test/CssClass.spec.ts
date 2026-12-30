@@ -134,6 +134,8 @@ describe('[CssClass.ts]', function () {
   test('mediaRange throws "Invalid media range" on malformed value', () => {
     expect(() => mediaRange('width > abc')).toThrow('Invalid media range: "abc"');
     expect(() => mediaRange('width < em')).toThrow('Invalid media range: "em"');
+    expect(() => mediaRange('width <= em')).toThrow('Invalid media range: "em"');
+    expect(() => mediaRange('width >= em')).toThrow('Invalid media range: "em"');
   });
 
   test('mediaRange handles decimal values', () => {

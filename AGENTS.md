@@ -2,7 +2,7 @@
 
 Single-package npm library: server-side JSX → HTML renderer (no React). Entry: `src/index.ts`;
 rendering core in `src/jsx/render.ts`, escaping in `src/jsx/escape.ts`. `README.md` is the API
-reference; `KNOWN_ISSUES.md` tracks open escape gaps; `ideas/` holds design notes (one file per
+reference; `ideas/` holds design notes (one file per
 idea: live CSS container, escape options object, client JS handlers).
 
 ## Commands (Makefile is the source of truth; npm scripts just delegate to it)
@@ -40,8 +40,8 @@ collects only `this.css()` calls — the return value of the `css` option is ign
   `{ escape: false }` for trusted content; the options object is never a positional boolean.
 - Attribute-name validation and non-string attribute value stringification run in *both* escape
   modes by design (security, not escaping) and throw `ServerJSXComponentError` on invalid names.
-- Before touching `src/jsx/escape.ts` read `KNOWN_ISSUES.md`: js code in `headJs()`/`js()` is never
-  HTML-escaped (join-time `<script`/`</script` neutralization instead).
+- Js code in `headJs()`/`js()` is never HTML-escaped (join-time `<script`/`</script` neutralization
+  instead).
 
 ## Casts
 

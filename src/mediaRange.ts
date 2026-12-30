@@ -56,20 +56,13 @@ function swapSymbol(els: [string, string, string]): [string, string, string] {
  * @return 299.99px
  */
 function calcLimit(operator: Operator, input: string) {
-  let output = input;
-  if (operator === '>') {
-    const groups = input.match(/^(?<digit>\d+(?:\.\d+)?)(?<measurement>[a-zA-Z%]+)$/)?.groups;
-    if (!groups) {
-      throw new ServerJSXComponentError(`Invalid media range: "${input}"`);
-    }
-    output = `${(parseFloat(groups.digit) + 0.01).toFixed(2)}${groups.measurement}`;
-  } else if (operator === '<') {
-    const groups = input.match(/^(?<digit>\d+(?:\.\d+)?)(?<measurement>[a-zA-Z%]+)$/)?.groups;
-    if (!groups) {
-      throw new ServerJSXComponentError(`Invalid media range: "${input}"`);
-    }
-    const digit = parseFloat(groups.digit);
-    output = `${(digit - 0.01).toFixed(2)}${groups.measurement}`;
+  const groups = input.match(/^(?<digit>\d+(?:\.\d+)?)(?<measurement>[a-zA-Z%]+)$/)?.groups;
+  if (!groups) {
+    throw new ServerJSXComponentError(`Invalid media range: "${input}"`);
   }
-  return output;
+  if (operator !== '>' && operator !== '<') {
+    return input;
+  }
+  const digit = parseFloat(groups.digit);
+  return `${(operator === '>' ? digit + 0.01 : digit - 0.01).toFixed(2)}${groups.measurement}`;
 }

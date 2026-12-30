@@ -29,9 +29,6 @@ export default class Minify {
       block => `<\u0000${rawBlocks.push(block) - 1}\u0000>`,
     );
     return stashed.replace(/\s+/g, ' ') // нельзя слитно ибо аттрибуты тэгов должны иметь пробелы
-      .replace(/>\s+</g, '><')
-      .replace(/>\s+/g, '>')
-      .replace(/\s+</g, '<')
       .trim()
       .replace(/<\u0000(\d+)\u0000>/g, (_, index) => rawBlocks[Number(index)]);
   }
