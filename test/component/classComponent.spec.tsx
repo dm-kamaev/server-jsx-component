@@ -581,6 +581,41 @@ describe('[IgnisComp: class component]', function () {
     expect(new Set(classes).size).toBe(1);
   });
 
+  it('does not accumulate css when the same vnode is rendered across separate renders', function () {
+    const h = getJsxFactory();
+    class Widget extends IgnisComp<{}> {
+      render() {
+        return <div class={this.css({ color: 'red' })} />;
+      }
+    }
+
+    const w = <Widget />;
+    const first = render.toObject(w, { escape: true });
+    const second = render.toObject(w, { escape: true });
+
+    expect(first.css).toHaveLength(1);
+    expect(second.css).toHaveLength(1);
+    expect(first.html).toContain(`class="${(first.css[0] as CssClass).getName()}"`);
+    expect(second.html).toContain(`class="${(second.css[0] as CssClass).getName()}"`);
+  });
+
+  it('renders a vnode standalone after it was reused inside a tree', function () {
+    const h = getJsxFactory();
+    class Widget extends IgnisComp<{}> {
+      render() {
+        return <div class={this.css({ color: 'red' })} />;
+      }
+    }
+
+    const w = <Widget />;
+    const shared = render.toObject(<div>{w}{w}</div>, { escape: true });
+    expect(shared.css).toHaveLength(1);
+
+    const standalone = render.toObject(w, { escape: true });
+    expect(standalone.css).toHaveLength(1);
+    expect(standalone.html).toContain(`class="${(standalone.css[0] as CssClass).getName()}"`);
+  });
+
   it('throws when instances of a class call css() a different number of times', function () {
     const h = getJsxFactory();
     class Cond extends IgnisComp<{ extra?: boolean }> {

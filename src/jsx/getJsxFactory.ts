@@ -21,10 +21,9 @@ export default function getJsxFactory(option?: { generator?: { generatorId?: IGe
     } else {
       if (isClass(elementName)) {
         const generator = option?.generator;
-        const el = new elementName(attributes || {}, children, generator);
-        // const result = el.render(attributes || {}, children);
         const result = {
           _build(context: ContextRender): JSX.Element {
+            const el = new elementName(attributes || {}, children, generator);
             const css = context[(el as IgnisComp<any>).id]?.css;
             if (css) {
               el.setCss(css);
