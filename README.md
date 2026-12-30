@@ -52,8 +52,7 @@ const FormatDate = (props: { date: Date; style: string }) => {
   );
 };
 
-// second argument for turn on escape mode
-const obj = render.toObject(<FormatDate date={new Date()} style="color:red"></FormatDate>, { escape: true });
+const obj = render.toObject(<FormatDate date={new Date()} style="color:red"></FormatDate>);
 // <time datetime="2023-10-7" style="color:red">2023-10-7</time>
 console.log(obj.html);
 ```
@@ -80,8 +79,7 @@ class FormatDate extends IgnisComp<{ date: Date; style: string }> {
   }
 }
 
-// second argument for turn on escape mode
-const obj = render.toObject(<FormatDate date={new Date()} style="color:red"></FormatDate>, { escape: true });
+const obj = render.toObject(<FormatDate date={new Date()} style="color:red"></FormatDate>);
 // <time datetime="2023-10-7" style="color:red">2023-10-7</time>
 console.log(obj.html);
 ```
@@ -126,7 +124,6 @@ const html = render.toHtmlPage(
   <HtmlPage>
     <FormatDate date={new Date()} style="color:red"></FormatDate>
   </HtmlPage>,
-  { escape: true },
 );
 /* <!DOCTYPE html>
 <html lang="EN">
@@ -188,8 +185,7 @@ class Book extends IgnisComp<{ id: number; author: string; name: string; year: n
   }
 }
 
-// second argument for turn on escape mode
-const obj = render.toObject(<Book id={1} author="Ivan Turgenev" name="Hunter's Notes" year={1852}></Book>, { escape: true });
+const obj = render.toObject(<Book id={1} author="Ivan Turgenev" name="Hunter's Notes" year={1852}></Book>);
 /*
 <div class="a">
   <p class="list-book__name">Name: Hunter&#39;s Notes</p>
@@ -239,7 +235,6 @@ const h = getJsxFactory();
 
 // Component for wrapping inline js code
 const JsCode = function (props: { escape?: boolean }, children: any[]): JSX.Element {
-  // XSS escape is disable by default
   return <fragment escape={props.escape || false}>{children}</fragment>;
 };
 
@@ -302,8 +297,6 @@ const obj = render.toObject(
       <Book id={el.id} author={el.author} name={el.name} year={el.year}></Book>
     ))}
   </div>,
-  // second argument for turn on escape mode
-  { escape: true },
 );
 /*
 <div>
@@ -392,7 +385,7 @@ const FormatDate = (props: { date: Date; style: string }) => {
   );
 };
 
-const obj = render.toObject(<FormatDate date={new Date()} style="color:red"></FormatDate>, { escape: true });
+const obj = render.toObject(<FormatDate date={new Date()} style="color:red"></FormatDate>);
 // <time datetime="2023-10-7" style="color:red">2023-10-7</time>
 console.log(obj.html);
 /*
@@ -505,11 +498,11 @@ Method `this.script` is used for convenient creation of tag `<script>`.
 
 ### Escape (XSS) and serialization
 
-Escape is disabled by default. Turn it on by option `{ escape: true }` of `render.toObject`, `render.toHtmlPage`. In escape mode every string child and every value of attribute are escaped:
+Escape is enabled by default — every string child and every value of attribute is escaped. Pass `{ escape: false }` to `render.toObject`, `render.toHtmlPage`, `render.toTurboHtml` to opt out for trusted content:
 
 | Method / option                                             | Description                                                                                                                                                                                                                                                                    |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `{ escape: true }`                                          | render option of `toObject`/`toHtmlPage`/`toTurboHtml` — escapes every string child and every attribute value                                                                                                                                                                  |
+| `{ escape: false }`                                         | render option of `toObject`/`toHtmlPage`/`toTurboHtml` — disables escaping (on by default); when on, every string child and every attribute value is escaped                                                                                                                                 |
 | `escape(value)` \| `this.escape(value)`                     | escape a string by hand: `&`, `<`, `>`, `"`, `'` become HTML entities; `this.escape(value)` is the same, but as a component method (for example inside strings of js code)                                                                                                     |
 | `noEscape(value)` \| `this.noEscape(value)`                 | wrap a trusted string or JSX element, it is rendered as is; attribute `noEscape` of a JSX node disables escape for children of this node                                                                                                                                       |
 | `serializeJsValue(value)` \| `this.serializeJsValue(value)` | serialize a JSON-compatible value as a complete quoted JS expression for pasting into code (do not add quotes around it); escapes `<`, `>`, `&`, U+2028 and U+2029; throws on cyclic or non-JSON values; `this.serializeJsValue(value)` is the same, but as a component method |
@@ -518,7 +511,7 @@ Escape is disabled by default. Turn it on by option `{ escape: true }` of `rende
 #### Escape mode
 
 ```tsx
-const obj = render.toObject(<p title="<script>">{'<b>hello</b>'}</p>, { escape: true });
+const obj = render.toObject(<p title="<script>">{'<b>hello</b>'}</p>);
 // <p title="&lt;script&gt;">&lt;b&gt;hello&lt;/b&gt;</p>
 console.log(obj.html);
 ```
@@ -527,7 +520,7 @@ Escaped symbols: `&` becomes `&amp;`, `<` becomes `&lt;`, `>` becomes `&gt;`, `"
 
 #### Inline JavaScript in headJs/js
 
-JavaScript in `headJs()`/`js()` is code, not markup — it is never HTML-escaped (HTML entities are not decoded inside `<script>`, so escaping would corrupt the code). Instead, when escape is on, `<script`/`</script` inside the code is neutralized once after all entries are joined (`s` becomes `\u0073`), so a `</script>` breakout — even one split across entries — cannot close the tag; the code still runs because JS reads `\u0073` as `s`. Untrusted data must not be pasted into code as text — serialize it instead:
+JavaScript in `headJs()`/`js()` is code, not markup — it is never HTML-escaped (HTML entities are not decoded inside `<script>`, so escaping would corrupt the code). Instead, unless you pass `{ escape: false }`, `<script`/`</script` inside the code is neutralized once after all entries are joined (`s` becomes `\u0073`), so a `</script>` breakout — even one split across entries — cannot close the tag; the code still runs because JS reads `\u0073` as `s`. Untrusted data must not be pasted into code as text — serialize it instead:
 
 ```tsx
 import { serializeJsValue } from '@ignis-web/server-jsx-component';
@@ -556,7 +549,7 @@ class Page extends IgnisComp<{}> {
   }
 }
 
-const obj = render.toObject(<Page></Page>, { escape: true });
+const obj = render.toObject(<Page></Page>);
 // obj.js is returned as-is: ["console.log('</script><script>alert(1)</script>');"]
 const safe = escapeInlineScriptRawText(obj.js.join('\n'));
 // console.log('</\u0073cript><\u0073cript>alert(1)</\u0073cript>');
@@ -567,7 +560,7 @@ console.log(safe);
 
 #### noEscape and this.escape
 
-For trusted html escape may be disabled for specific value or for whole node:
+Escaping is on by default; for trusted html it may be disabled for specific value or for whole node:
 
 ```tsx
 import { getJsxFactory, render, IgnisComp, noEscape, JSX } from '@ignis-web/server-jsx-component';
@@ -602,7 +595,7 @@ class Page extends IgnisComp<{}> {
 
 #### Escaping rules
 
-- Strings inside js code blocks (see [JavaScript](#javascript)) are never HTML-escaped. With escape on, `<script`/`</script` in the joined code is neutralized (`s` → `\u0073`); with escape off, attribute `escape` of the wrapping element opts that js block into the same neutralization. A string entry that is a full `<script>...</script>` tag is passed through as-is (trusted raw path). `render.toObject` returns js fragments as-is — if you build `<script>` tags yourself, call `escapeInlineScriptRawText(joined)`.
+- Strings inside js code blocks (see [JavaScript](#javascript)) are never HTML-escaped. By default, `<script`/`</script` in the joined code is neutralized (`s` → `\u0073`); with `{ escape: false }`, attribute `escape` of the wrapping element opts that js block into the same neutralization. A string entry that is a full `<script>...</script>` tag is passed through as-is (trusted raw path). `render.toObject` returns js fragments as-is — if you build `<script>` tags yourself, call `escapeInlineScriptRawText(joined)`.
 - `title()`, `description()` and `keywords()` of `IgnisHtmlPage` are escaped too: `"` becomes `&quot;`, which HTML parsers decode back to `"` when reading the text/attribute value.
 
 ### Html Page
@@ -765,7 +758,7 @@ const htmlPage: JSX.ElementPage = (
     <script noEscape>console.log('console.log');</script>
   </HtmlPage>
 );
-const html = render.toHtmlPage(htmlPage, { escape: true });
+const html = render.toHtmlPage(htmlPage);
 // <!DOCTYPE html><html lang="EN"><head><title>Jsx Server component</title>...</body></html>
 console.log(html);
 ```

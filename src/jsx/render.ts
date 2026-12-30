@@ -16,18 +16,19 @@ const validAttrName = /^[^\s"'>/=\u0000-\u001F\u007F]+$/;
 
 export function toObject(
   vnode: JSX.Element,
-  options: { escape: boolean },
+  options: { escape?: boolean } = {},
   context: ContextRender = {},
 ) {
+  const escapeMode = options.escape ?? true;
 
-  const { css, html, getHeadJs, getJs, domId } = traverseToObject(vnode, options.escape, context);
+  const { css, html, getHeadJs, getJs, domId } = traverseToObject(vnode, escapeMode, context);
 
   const headJs = getHeadJs.map(el => {
-    return el.get(context[el.id].sharedData || []).map(convertJsInlineToString(context, options.escape));
+    return el.get(context[el.id].sharedData || []).map(convertJsInlineToString(context, escapeMode));
   }).flat();
 
   const js = getJs.map(el => {
-    return el.get(context[el.id].sharedData || []).map(convertJsInlineToString(context, options.escape));
+    return el.get(context[el.id].sharedData || []).map(convertJsInlineToString(context, escapeMode));
   }).flat();
 
   return { css, html, headJs, js, domId };
@@ -159,7 +160,8 @@ function traverseToObject(
 };
 
 
-export function toHtmlPage(input: JSX.ElementPage, options: { escape: boolean }) {
+export function toHtmlPage(input: JSX.ElementPage, options: { escape?: boolean } = {}) {
+  const escapeMode = options.escape ?? true;
   const context = {};
   // console.log('HERE', toObject(vnode, options.escape, context));
   // console.log('INPUT', vnode);
@@ -171,8 +173,8 @@ export function toHtmlPage(input: JSX.ElementPage, options: { escape: boolean })
   // console.dir(children, { depth: 10 });
 
   // let listHtml: Array<string | number> = [];
-  let listHeadJs: Array<string | Script> = (vnode._headJs?.([vnode._sharedData]).map(convertJsInlineToString(context, options.escape)) || []);
-  let listJs: Array<string | Script> = (vnode._js?.([vnode._sharedData]).map(convertJsInlineToString(context, options.escape)) || []);
+  let listHeadJs: Array<string | Script> = (vnode._headJs?.([vnode._sharedData]).map(convertJsInlineToString(context, escapeMode)) || []);
+  let listJs: Array<string | Script> = (vnode._js?.([vnode._sharedData]).map(convertJsInlineToString(context, escapeMode)) || []);
   let listStyle: Array<Css> = vnode._css ? vnode._css : [];
 
   // The page's own css/js/headJs were already read above. Strip them from the vnode
@@ -188,7 +190,7 @@ export function toHtmlPage(input: JSX.ElementPage, options: { escape: boolean })
   };
 
   // render components
-  const el = toObject(body, { escape: options.escape }, context);
+  const el = toObject(body, { escape: escapeMode }, context);
   // console.log('el', el);
   // render components to string
   // const body = (el as any).children.map(el => toObject(el, options.escape, context));
@@ -204,17 +206,17 @@ export function toHtmlPage(input: JSX.ElementPage, options: { escape: boolean })
   //   listHeadJs.push(el.headJs);
   // });
 
-  const headJs = format.js(listHeadJs, options.escape);
-  const js = format.js(listJs, options.escape);
-  const style = format.style(listStyle, options.escape);
+  const headJs = format.js(listHeadJs, escapeMode);
+  const js = format.js(listJs, escapeMode);
+  const style = format.style(listStyle, escapeMode);
   const minify = new Minify(vnode._minify ?? false);
   return (
     '<!DOCTYPE html>' +
     `${vnode._htmlTag}` +
     '<head>' +
-      `${minify.html(format.title(attributes?.title || vnode._title, options.escape))}` +
-      `${minify.html(format.description(attributes?.description || vnode._description, options.escape))}` +
-      `${minify.html(format.keywords(attributes?.keywords || vnode._keywords, options.escape))}` +
+      `${minify.html(format.title(attributes?.title || vnode._title, escapeMode))}` +
+      `${minify.html(format.description(attributes?.description || vnode._description, escapeMode))}` +
+      `${minify.html(format.keywords(attributes?.keywords || vnode._keywords, escapeMode))}` +
 
     `${(vnode._head || []).join('')}` +
 
@@ -230,8 +232,9 @@ export function toHtmlPage(input: JSX.ElementPage, options: { escape: boolean })
 };
 
 
-export function toTurboHtml(vnode: JSX.Element, options: { targetElId?: string | number; escape: boolean, minify?: boolean }) {
-  const { html, css: listStyle, headJs: listHeadJs, js: listJs, domId } = toObject(vnode, { escape: options.escape });
+export function toTurboHtml(vnode: JSX.Element, options: { targetElId?: string | number; escape?: boolean, minify?: boolean } = {}) {
+  const escapeMode = options.escape ?? true;
+  const { html, css: listStyle, headJs: listHeadJs, js: listJs, domId } = toObject(vnode, { escape: escapeMode });
 
   let id = options.targetElId;
   if (!id) {
@@ -241,8 +244,8 @@ export function toTurboHtml(vnode: JSX.Element, options: { targetElId?: string |
     }
   }
 
-  const js = format.js(listHeadJs.concat(listJs), options.escape);
-  const css = format.style(listStyle, options.escape);
+  const js = format.js(listHeadJs.concat(listJs), escapeMode);
+  const css = format.style(listStyle, escapeMode);
   const minify = new Minify(options.minify ?? false);
 
   return { id: id+'', html: minify.html(html), css: minify.style(css), js };

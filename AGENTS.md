@@ -36,8 +36,8 @@ collects only `this.css()` calls — the return value of the `css` option is ign
 
 ## Escape / XSS
 
-- Escape is opt-in: `render.toObject|toHtmlPage|toTurboHtml(node, { escape: true })` — an options
-  object, not a positional boolean.
+- Escape is on by default: `render.toObject|toHtmlPage|toTurboHtml(node)` — opt out with
+  `{ escape: false }` for trusted content; the options object is never a positional boolean.
 - Attribute-name validation and non-string attribute value stringification run in *both* escape
   modes by design (security, not escaping) and throw `ServerJSXComponentError` on invalid names.
 - Before touching `src/jsx/escape.ts` read `KNOWN_ISSUES.md`: js code in `headJs()`/`js()` is never
