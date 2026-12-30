@@ -502,7 +502,7 @@ Escape is enabled by default — every string child and every value of attribute
 
 | Method / option                                             | Description                                                                                                                                                                                                                                                                    |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `{ escape: false }`                                         | render option of `toObject`/`toHtmlPage`/`toTurboHtml` — disables escaping (on by default); when on, every string child and every attribute value is escaped                                                                                                                                 |
+| `{ escape: false }`                                         | render option of `toObject`/`toHtmlPage`/`toTurboHtml` — disables escaping (on by default); when on, every string child and every attribute value is escaped                                                                                                                   |
 | `escape(value)` \| `this.escape(value)`                     | escape a string by hand: `&`, `<`, `>`, `"`, `'` become HTML entities; `this.escape(value)` is the same, but as a component method (for example inside strings of js code)                                                                                                     |
 | `noEscape(value)` \| `this.noEscape(value)`                 | wrap a trusted string or JSX element, it is rendered as is; attribute `noEscape` of a JSX node disables escape for children of this node                                                                                                                                       |
 | `serializeJsValue(value)` \| `this.serializeJsValue(value)` | serialize a JSON-compatible value as a complete quoted JS expression for pasting into code (do not add quotes around it); escapes `<`, `>`, `&`, U+2028 and U+2029; throws on cyclic or non-JSON values; `this.serializeJsValue(value)` is the same, but as a component method |
@@ -951,7 +951,3 @@ npm i babel-cli babel-plugin-transform-jsx -D
   "plugins": ["babel-plugin-transform-jsx"]
 }
 ```
-
-#### TODO
-
-- Add support handlers onlClick/onChange and etc
