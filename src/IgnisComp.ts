@@ -75,7 +75,6 @@ export default class IgnisComp<Props, Children = any[], SharedData extends Recor
       getSharedData: () => [],
     };
 
-    // fnComponent._css = undefined;
     if (!fnComponent._css && data.css) {
       data.css.bind(methods)();
       fnComponent._css = comp.$getCompCss();
@@ -199,11 +198,8 @@ export default class IgnisComp<Props, Children = any[], SharedData extends Recor
   }
 
   protected setSharedData<K extends keyof SharedData & string>(sharedData: SharedData): SharedData;
-  // protected setSharedData<K extends keyof SharedData & string>(key: K, value: SharedData[K]) {
   protected setSharedData<K extends keyof SharedData & string>(key: K, value: SharedData[K]): SharedData[K];
   protected setSharedData(...arg) {
-    // this._sharedData[key] = value;
-    // return this._sharedData[key];
     const keyOrWholeObj = arg[0];
     const value = arg[1];
     if (arg.length === 1 && keyOrWholeObj) {

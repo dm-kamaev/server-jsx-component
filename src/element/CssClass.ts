@@ -534,7 +534,6 @@ type CssStyleProps = Partial<CSSStyleDeclaration> & {
 export type CssNode = {
   [K in keyof CssStyleProps]: string | CssNode;
 };
-// type TEST = CssNode['color'];
 export default class CssClass {
 
   constructor(private readonly _name: string, private readonly _obj: CssNode) {}
@@ -580,45 +579,4 @@ function buildMediaRules(media) {
   }).join('');
 }
 
-// import mediaRange from './mediaRange';
-// const CssClass = module.exports;
-// const cl = new CssClass('article', {
-//   'color': 'red',
-//   backgroundColor: 'yellow',
-//   'margin-top': '10px',
-//   '&:hover': {
-//     'background-color': 'orange'
-//   },
-//   '&:focus': {
-//     'background-color': 'orange'
-//   },
-  // [`@media screen and ${mediaRange('300px <= width <= 750px')}`]: {
-  // [`@media screen and ${mediaRange('300px <= width')}`]: {
-  // [`@media screen and ${mediaRange('width >= 300px')}`]: {
-  //   'font-size': '120px',
-  //   '&:focus': {
-  //     'background-color': 'green'
-  //   },
-  // },
-// });
 
-// console.log(cl.getBody());
-
-// '@media screen and (' + key + '){' +
-//   css_for_size +
-//   '}';
-
-
-// const CssClass = module.exports;
-// const cl = new CssClass('article', {
-//   'color': 'red',
-//   "margin-top": '123',
-//   '&:hover': {
-//     'background-color': 'orange',
-//   },
-//   '&:focus': {
-//     'background-color': 'orange'
-//   }
-// });
-
-// console.log(cl.getBody());

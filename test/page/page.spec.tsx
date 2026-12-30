@@ -433,4 +433,17 @@ describe('[IgnisHtmlPage]', () => {
     expect(html.match(/H\(\);/g)).toHaveLength(1);
     expect(html.match(/J\(\);/g)).toHaveLength(1);
   });
+
+  it('page props do not overwrite rendered root element attributes', () => {
+    class Page extends IgnisHtmlPage<{ title?: string }, any[]> {
+      render() {
+        return <div id="root" class="page-body">hi</div>;
+      }
+    }
+
+    const html = render.toHtmlPage(<Page title="Custom title" />, { escape: true });
+    expect(html).toContain('<title>Custom title</title>');
+    expect(html).toContain('<body><div id="root" class="page-body">hi</div></body>');
+    expect(html).not.toContain('title="Custom title"');
+  });
 })

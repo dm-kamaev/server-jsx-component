@@ -60,4 +60,15 @@ describe('[format.ts]', function () {
     expect(format.js(['return 0</b/.test("b")']))
       .toEqual('<script>return 0</b/.test("b")</script>');
   });
+
+  it('neutralizes style-tag breakouts in css', function () {
+    expect(format.style(['.x{content:"</style><script>alert(1)</script>"}']))
+      .toEqual('<style>.x{content:"\\3c /style><script>alert(1)</script>"}</style>');
+    expect(format.style(['.x{background:url("</STYLE>")}']))
+      .toEqual('<style>.x{background:url("\\3c /STYLE>")}</style>');
+  });
+
+  it('keeps css raw when escapeMode is false', function () {
+    expect(format.style(['a</style>b'], false)).toEqual('<style>a</style>b</style>');
+  });
 });

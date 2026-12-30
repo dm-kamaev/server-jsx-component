@@ -32,6 +32,7 @@ interface PageData {
   _js?: (sharedData: any[]) => Array<Js>;
   _headJs?: (sharedData: any[]) => Array<Js>;
   _sharedData: any;
+  _pageAttributes?: JSX.Attribute;
 }
 
 export declare namespace JSX {

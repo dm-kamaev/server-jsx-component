@@ -27,19 +27,23 @@ function formatStyle(list: Array<CssClass | Link | string>, escapeMode = true) {
   list.forEach(el => {
     if (el instanceof CssClass) {
       res += tag.open();
-      res += el.getBody();
+      res += escapeMode ? neutralizeStyleRawText(el.getBody()) : el.getBody();
     } else if (el instanceof Link) {
       res += tag.close();
       res += el.toString(escapeMode);
     } else {
       res += tag.open();
-      res += el;
+      res += escapeMode ? neutralizeStyleRawText(el) : el;
     }
   });
 
   res += tag.close();
 
   return res;
+}
+
+function neutralizeStyleRawText(css: string) {
+  return css.replace(/<(\/?style)/gi, '\\3c $1');
 }
 
 

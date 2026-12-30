@@ -64,34 +64,18 @@ function traverseToObject(
   if (typeof vnode1 !== 'object') {
     return { css, html: vnode1, getHeadJs, getJs };
   }
-  // console.log(vnode1);
   const vnode =  vnode1._build?.(context) || vnode1;
   const { elementName, attributes, children: _children } = vnode;
-  // console.log(vnode);
-  // console.log(vnode, elementName, _children);
 
   const id = vnode._id;
 
-  // if we have id then we call function build for get data for node
-  // if (id) {
-  //   console.log({ 'BEFORE vnode': vnode });
-  //   vnode = (vnode as any).build(context[id] && context[id].css);
-  //   console.log({ elementName, vnode });
-  //   // console.log(vnode.elementName, vnode, data);
-  //   ({ elementName, attributes, children: _children } = vnode);
-  // }
-
-  // first render
-  // console.log(vnode, id, id && !context[id]);
   if (id && !context[id]) {
     if (vnode._css) {
-      // console.log('add css', { vnode });
       css = vnode._css;
     }
 
     if (vnode._headJs) {
       getHeadJs.push({ id, get: vnode._headJs });
-      // console.log({ getHeadJs });
     }
 
     if (vnode._js) {
@@ -103,7 +87,6 @@ function traverseToObject(
 
   const sharedData = vnode._sharedData;
   if (sharedData && id) {
-    // console.log(sharedData, id, context[id]);
     context[id].sharedData.push(sharedData);
   }
 
@@ -138,7 +121,6 @@ function traverseToObject(
       }
       vnode = vnode.data;
     }
-    // console.log({ vnode });
     const { css: _css, html, getHeadJs: _getHeadJs, getJs: _getJs } = traverseToObject(vnode, escapeMode, context);
     if (_css.length) {
       css = css.concat(_css);
@@ -163,16 +145,9 @@ function traverseToObject(
 export function toHtmlPage(input: JSX.ElementPage, options: { escape?: boolean } = {}) {
   const escapeMode = options.escape ?? true;
   const context = {};
-  // console.log('HERE', toObject(vnode, options.escape, context));
-  // console.log('INPUT', vnode);
   const vnode = input._build(context);
-  // const { attributes, children } = vnode;
-  const { attributes } = vnode;
-  // console.log('AFTER', vnode);
+  const pageAttributes = vnode._pageAttributes;
 
-  // console.dir(children, { depth: 10 });
-
-  // let listHtml: Array<string | number> = [];
   let listHeadJs: Array<string | Script> = (vnode._headJs?.([vnode._sharedData]).map(convertJsInlineToString(context, escapeMode)) || []);
   let listJs: Array<string | Script> = (vnode._js?.([vnode._sharedData]).map(convertJsInlineToString(context, escapeMode)) || []);
   let listStyle: Array<Css> = vnode._css ? vnode._css : [];
@@ -189,22 +164,11 @@ export function toHtmlPage(input: JSX.ElementPage, options: { escape?: boolean }
     _sharedData: undefined,
   };
 
-  // render components
   const el = toObject(body, { escape: escapeMode }, context);
-  // console.log('el', el);
-  // render components to string
-  // const body = (el as any).children.map(el => toObject(el, options.escape, context));
 
   listStyle = listStyle.concat(el.css);
   listJs = listJs.concat(el.js);
   listHeadJs = listHeadJs.concat(el.headJs);
-
-  // body.forEach(el => {
-  //   listHtml.push(el.html);
-  //   listStyle.push(el.css);
-  //   listJs.push(el.js);
-  //   listHeadJs.push(el.headJs);
-  // });
 
   const headJs = format.js(listHeadJs, escapeMode);
   const js = format.js(listJs, escapeMode);
@@ -214,9 +178,9 @@ export function toHtmlPage(input: JSX.ElementPage, options: { escape?: boolean }
     '<!DOCTYPE html>' +
     `${vnode._htmlTag}` +
     '<head>' +
-      `${minify.html(format.title(attributes?.title || vnode._title, escapeMode))}` +
-      `${minify.html(format.description(attributes?.description || vnode._description, escapeMode))}` +
-      `${minify.html(format.keywords(attributes?.keywords || vnode._keywords, escapeMode))}` +
+      `${minify.html(format.title(pageAttributes?.title || vnode._title, escapeMode))}` +
+      `${minify.html(format.description(pageAttributes?.description || vnode._description, escapeMode))}` +
+      `${minify.html(format.keywords(pageAttributes?.keywords || vnode._keywords, escapeMode))}` +
 
     `${(vnode._head || []).join('')}` +
 

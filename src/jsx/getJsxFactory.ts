@@ -35,7 +35,9 @@ export default function getJsxFactory(option?: { generator?: { generatorId?: IGe
             }
             for (const [name, val] of Object.entries(el.buildDataForRenderPage?.() || [])) {
               (result as any)[name] = val;
-              result.attributes = attributes;
+            }
+            if (el.buildDataForRenderPage) {
+              (result as any)._pageAttributes = attributes;
             }
             return result;
           }

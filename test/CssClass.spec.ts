@@ -136,4 +136,11 @@ describe('[CssClass.ts]', function () {
     expect(() => mediaRange('width < em')).toThrow('Invalid media range: "em"');
   });
 
+  test('mediaRange handles decimal values', () => {
+    expect(mediaRange('width < 48.5em')).toBe('(max-width:48.49em)');
+    expect(mediaRange('width > 48.5em')).toBe('(min-width:48.51em)');
+    expect(mediaRange('48.5em <= width')).toBe('(min-width:48.5em)');
+    expect(mediaRange('width <= 48.5em')).toBe('(max-width:48.5em)');
+  });
+
 });
